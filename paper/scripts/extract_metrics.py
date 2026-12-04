@@ -566,6 +566,338 @@ if os.path.isdir(f"{DER}/thermal_L035"):
                 - V3["thermal_L035"]["cases"][case]["T_fuel_centre_max_C"]) for scan, case in _SCAN2CASE.items()))
 M["v3"] = V3
 
+# =====================================================================================================
+# Season 1 additions (used only by season1/season1.tex). Existing keys above are unchanged.
+# =====================================================================================================
+S1 = {}
+DEV = f"{DATA}/development"
+_SRC_PAPER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+S1_GEO = os.environ.get("S1_GEOMETRY", f"{_SRC_PAPER}/season1/data/development_geometry.json")
+# label, run folder; chronological by the date of the run (the mesh date where no statepoint was kept)
+S1_VERSIONS = [("test", "reactor_test"), ("v1", "reactor_v1"), ("v2", "reactor_v2"), ("v3", "reactor_v3"),
+               ("v5", "reactor_v5"), ("v6", "reactor_v6"), ("v7", "reactor_v7"), ("v8", "reactor_v8"),
+               ("v8.5", "reactor_v8_5"), ("v9", "reactor_v9"), ("v11", "reactor_v11"), ("v12", "reactor_v12"),
+               ("v10", "reactor_v10"), ("v10-2", "reactor_v10_v2"), ("v10-m", "reactor_v10_somum"),
+               ("v10+", "v10plus"), ("x", "somux"), ("v10-3", "reactor_v10_v3")]
+
+
+def _xml(folder, part):
+    """Root element holding <part> (materials/geometry/settings/tallies) in model.xml or the separate file."""
+    if os.path.exists(f"{folder}/model.xml"):
+        r = ET.parse(f"{folder}/model.xml").getroot()
+        if r.find(part) is not None:
+            return r.find(part)
+    if os.path.exists(f"{folder}/{part}.xml"):
+        return ET.parse(f"{folder}/{part}.xml").getroot()
+    return None
+
+
+def _mats_full(root):
+    out = {}
+    for m in root.iter("material"):
+        d = m.find("density")
+        out[m.get("name")] = dict(density=float(d.get("value")), units=d.get("units"),
+                                  T=float(m.get("temperature")) if m.get("temperature") else None,
+                                  nuclides={n.get("name"): float(n.get("ao") or n.get("wo")) for n in m.findall("nuclide")},
+                                  sab=[x.get("name") for x in m.findall("sab")])
+    return out
+
+
+def _fuel_summary(mats_):
+    name = "fuel" if "fuel" in mats_ else next(k for k in mats_ if "uranium" in k.lower())
+    f_ = mats_[name]
+    u = sum(v for k, v in f_["nuclides"].items() if k.startswith("U"))
+    return dict(material=name, density_g_cm3=f_["density"], T_K=f_["T"],
+                u235_atom_fraction=f_["nuclides"].get("U235", 0.0) / u,
+                o_to_u=f_["nuclides"].get("O16", 0.0) / u, oxide=f_["nuclides"].get("O16", 0.0) > 0)
+
+
+def _sp_any(path):
+    with h5py.File(path, "r") as f:
+        d = dict(file=os.path.basename(path), batches=int(f["n_batches"][()]),
+                 inactive=int(f["n_inactive"][()]) if "n_inactive" in f else 0,
+                 particles=int(f["n_particles"][()]), seed=int(f["seed"][()]),
+                 date=f.attrs["date_and_time"].decode(), runtime_s=float(f["runtime"]["total"][()]),
+                 realizations=int(f["n_realizations"][()]) if "n_realizations" in f else None)
+        if "k_combined" in f:
+            d["k"], d["sd"] = (float(x) for x in f["k_combined"][()])
+        else:
+            d["k"] = d["sd"] = None
+        d["entropy_on"] = "entropy" in f
+        d["active_histories"] = (d["batches"] - d["inactive"]) * d["particles"]
+    return d
+
+
+def _mesh_tallies(path):
+    """Every tally of the statepoint whose only filter is a regular mesh: name, mesh, scores, mean per bin."""
+    out = []
+    with h5py.File(path, "r") as f:
+        if "tallies" not in f:
+            return out
+        tl = f["tallies"]
+        for key in [k for k in tl if k.startswith("tally ")]:
+            g = tl[key]
+            if "filters" not in g or len(g["filters"][()]) != 1:
+                continue
+            flt = tl["filters"][f"filter {int(g['filters'][()][0])}"]
+            if flt["type"][()].decode() != "mesh":
+                continue
+            mesh = tl["meshes"][f"mesh {int(flt['bins'][()])}"]
+            n = int(g["n_realizations"][()])
+            r = g["results"][()]
+            out.append(dict(name=g["name"][()].decode() if "name" in g else key,
+                            dim=[int(x) for x in mesh["dimension"][()]],
+                            lower_left=[float(x) for x in mesh["lower_left"][()]],
+                            upper_right=[float(x) for x in mesh["upper_right"][()]],
+                            scores=[x.decode() for x in g["score_bins"][()]], mean=r[:, :, 0] / n))
+    return out
+
+
+def _flux_shape(t):
+    """Shape indicators of a 3-D flux mesh tally: mid-plane centre/mean, axial peak/mean and end/peak."""
+    i = t["scores"].index("flux")
+    nx, ny, nz = t["dim"]
+    phi = t["mean"][:, i].reshape(nz, ny, nx)
+    mid = phi[nz // 2]
+    nzr = mid[mid > 0]
+    ax = phi.sum(axis=(1, 2))
+    axn = ax[ax > 0]
+    cx = mid[ny // 2 - 1:ny // 2 + 1, nx // 2 - 1:nx // 2 + 1].mean() if nx > 1 and ny > 1 else mid.mean()
+    return dict(tally=t["name"], mesh_dim=t["dim"], lower_left_cm=t["lower_left"], upper_right_cm=t["upper_right"],
+                midplane_centre_over_mean=float(cx / nzr.mean()), midplane_max_over_mean=float(nzr.max() / nzr.mean()),
+                axial_peak_over_mean=float(axn.max() / axn.mean()),
+                axial_end_over_peak=float(min(axn[0], axn[-1]) / axn.max()))
+
+
+_geo = json.load(open(S1_GEO))["versions"] if os.path.exists(S1_GEO) else {}
+hist = []
+for label, folder in S1_VERSIONS:
+    fd = f"{DEV}/{folder}"
+    mats_ = _mats_full(_xml(fd, "materials"))
+    geo_x = _xml(fd, "geometry")
+    bcs = sorted({sf.get("boundary") for sf in geo_x.iter("surface") if sf.get("boundary")}) if geo_x is not None else []
+    st = _xml(fd, "settings")
+    sps = sorted(glob.glob(f"{fd}/statepoint.*.h5"), key=lambda q: int(q.split(".")[-2]))
+    runs = [_sp_any(q) for q in sps]
+    final = next((r for r in reversed(runs) if r["k"] is not None), None)
+    row = dict(label=label, folder=folder, boundary=bcs[0] if len(bcs) == 1 else bcs,
+               fuel=_fuel_summary(mats_), materials=mats_, n_materials=len(mats_),
+               sab_used=sorted({x for m in mats_.values() for x in m["sab"]}),
+               temperature_method=st.findtext("temperature_method") if st is not None else None,
+               statepoints=runs, final=final)
+    if final is not None:
+        mt = [t for t in _mesh_tallies(f"{fd}/{final['file']}") if "flux" in t["scores"] and len(t["dim"]) == 3]
+        if mt:
+            row["flux_shape"] = _flux_shape(mt[0])
+    g_ = _geo.get(label)
+    if g_:
+        vm = {k.lower(): d["volume_cm3"] for k, d in g_["materials"].items()}
+        vf = vm.get("fuel") or vm.get("natural uranium")
+        nf = next((d["n_volumes"] for k, d in g_["materials"].items() if k.lower() in ("fuel", "natural uranium")), None)
+        row["geometry"] = dict(bbox_cm=g_["bbox_cm"], n_volumes=g_["n_volumes"], n_triangles=g_["n_triangles"],
+                               total_cm3=g_["total_assigned_cm3"], fuel_cm3=vf, n_fuel_volumes=nf,
+                               material_cm3=vm,
+                               graphite_to_fuel=(vm.get("graphite", 0.0) + vm.get("ref", 0.0) + vm.get("reflector", 0.0)) / vf,
+                               d2o_to_fuel=vm.get("d20", 0.0) / vf, h2o_to_fuel=vm.get("h20", 0.0) / vf,
+                               fuel_fraction=vf / g_["total_assigned_cm3"])
+    hist.append(row)
+
+_kv = [r["final"]["k"] for r in hist if r["final"] and r["boundary"] == "vacuum"]
+_kr = [r["final"]["k"] for r in hist if r["final"] and r["boundary"] == "reflective"]
+_dates = [r["final"]["date"] for r in hist if r["final"]]
+S1["design_history"] = dict(
+    versions=hist, n_versions=len(hist), n_with_statepoint=sum(1 for r in hist if r["final"]),
+    n_statepoints=sum(len(r["statepoints"]) for r in hist),
+    n_vacuum=sum(1 for r in hist if r["final"] and r["boundary"] == "vacuum"),
+    n_reflective=sum(1 for r in hist if r["final"] and r["boundary"] == "reflective"),
+    k_vacuum_range=[min(_kv), max(_kv)], k_reflective_range=[min(_kr), max(_kr)],
+    first_date=min(_dates), last_date=max(_dates),
+    final_design_k=M["baseline_hex"]["k"], final_design_date=M["baseline_hex"]["date"],
+    k_gain_v10_to_final_pcm=(1 / hist[[r["label"] for r in hist].index("v10")]["final"]["k"] - 1 / M["baseline_hex"]["k"]) * 1e5,
+    v10_3_statepoint_k=[(r["file"], r["k"], r["sd"]) for r in hist[[x["label"] for x in hist].index("v10-3")]["statepoints"]])
+if _geo:
+    fg = _geo["final"]
+    vmf = {k.lower(): d["volume_cm3"] for k, d in fg["materials"].items()}
+    S1["design_history"]["final_geometry"] = dict(
+        bbox_cm=fg["bbox_cm"], n_volumes=fg["n_volumes"], n_triangles=fg["n_triangles"],
+        graphite_to_fuel=vmf["graphite"] / vmf["fuel"], d2o_to_fuel=vmf["d20"] / vmf["fuel"],
+        h2o_to_fuel=vmf["h20"] / vmf["fuel"], fuel_fraction=vmf["fuel"] / fg["total_assigned_cm3"])
+    S1["design_history"]["rbmk_geometry"] = dict(bbox_cm=_geo["rbmk"]["bbox_cm"], n_volumes=_geo["rbmk"]["n_volumes"],
+                                                 n_triangles=_geo["rbmk"]["n_triangles"])
+    S1["design_history"]["v10_3_vs_final_same_bbox"] = bool(np.allclose(_geo["v10-3"]["bbox_cm"], fg["bbox_cm"], atol=1e-3))
+
+# ---- the very first test model (reactor_test): natural-uranium cylinder in a graphite block
+_rt = _mesh_tallies(f"{DEV}/reactor_test/statepoint.10.h5")
+S1["reactor_test"] = dict(tallies=[dict(name=t["name"], dim=t["dim"], scores=t["scores"]) for t in _rt])
+
+# ---- exploratory run of the early model.py (top level of somuv4/): spectrum, reaction rates, profiles
+_ex = _sp_any(f"{ROOT}/statepoint.35.h5")
+_ex25 = _sp_any(f"{ROOT}/statepoint.25.h5")
+with h5py.File(f"{ROOT}/statepoint.35.h5", "r") as f:
+    tl = f["tallies"]
+    byname = {tl[k]["name"][()].decode(): tl[k] for k in tl if k.startswith("tally ")}
+
+    def _mean(g):
+        return g["results"][()][:, :, 0] / int(g["n_realizations"][()])
+
+    e_edges = tl["filters"]["filter 4"]["bins"][()]
+    spec = _mean(byname["energy_spectrum"])[:, 0]
+    rr = dict(zip([x.decode() for x in byname["reaction_rates"]["score_bins"][()]], _mean(byname["reaction_rates"])[0]))
+    cur = _mean(byname["boundary_current"])[:, 0]
+    axp = _mean(byname["axial_profile"])
+    rdp = _mean(byname["radial_profile"])
+    m3 = {k: tl["meshes"]["mesh 1"][k][()] for k in ("dimension", "width")}
+_th_, _ep_ = 0.625, 1.0e5
+_lo, _hi = e_edges[:-1], e_edges[1:]
+
+
+def _band(a, b):
+    w = np.clip((np.minimum(_hi, b) - np.maximum(_lo, a)) / (_hi - _lo), 0, 1)
+    return float((spec * w).sum() / spec.sum())
+
+
+_akf = axp[:, 0]
+_rkf = rdp[:, 0]
+S1["exploratory"] = dict(
+    run=_ex, run25=_ex25, n_tallies=len(byname), tally_names=sorted(byname),
+    mesh3d_dim=[int(x) for x in m3["dimension"]], mesh3d_width_cm=[float(x) for x in m3["width"]],
+    energy_bins=len(spec), energy_min_eV=float(e_edges[0]), energy_max_eV=float(e_edges[-1]),
+    flux_fraction_thermal=_band(0, _th_), flux_fraction_epithermal=_band(_th_, _ep_),
+    flux_fraction_fast=_band(_ep_, np.inf), thermal_cutoff_eV=_th_, fast_cutoff_eV=_ep_,
+    spectrum_peak_eV=float(np.sqrt(_lo * _hi)[np.argmax(spec / np.log(_hi / _lo))]),
+    reaction_rates=rr, nu_bar=rr["nu-fission"] / rr["fission"], capture_to_fission=rr["(n,gamma)"] / rr["fission"],
+    nufission_over_absorption=rr["nu-fission"] / rr["absorption"],
+    boundary_current=[float(x) for x in cur], boundary_current_abs_max=float(np.abs(cur).max()),
+    axial_kf_peak_over_mean=float(_akf[_akf > 0].max() / _akf[_akf > 0].mean()),
+    axial_nonzero_layers=int((_akf > 0).sum()), radial_kf_peak_over_mean=float(_rkf[_rkf > 0].max() / _rkf[_rkf > 0].mean()),
+    radial_nonzero_bins=int((_rkf > 0).sum()))
+
+# ---- atom densities of every material as OpenMC used them (summary.h5)
+
+
+def _atom_densities(path):
+    out = {}
+    with h5py.File(path, "r") as f:
+        for k in f["materials"]:
+            g = f["materials"][k]
+            out[g["name"][()].decode()] = dict(
+                total_atom_b_cm=float(g["atom_density"][()]), temperature_K=float(g.attrs["temperature"]) if "temperature" in g.attrs else None,
+                nuclides={n.decode(): float(x) for n, x in zip(g["nuclides"][()], g["nuclide_densities"][()])})
+    return out
+
+
+S1["atom_densities"] = dict(hex=_atom_densities(f"{ROOT}/d2o_drain_000/summary.h5"),
+                            box_void020=_atom_densities(f"{ROOT}/void_020/summary.h5"),
+                            rbmk=_atom_densities(f"{RB}/rbmk_7MPa_2pct_void000/summary.h5"))
+S1["model_inputs_full"] = dict(hex=_mats_full(_xml(f"{ROOT}/d2o_drain_000", "materials")),
+                               box_void020=_mats_full(_xml(f"{ROOT}/void_020", "materials")),
+                               rbmk=_mats_full(_xml(f"{RB}/rbmk_7MPa_2pct_void000", "materials")))
+
+# ---- x-z power and flux maps and the axial layer profile of the box baseline (same tally as V2 radial_map)
+_pxz = _kf.sum(axis=1)
+_fxz = _fl.sum(axis=1)
+_lay = _kf.sum(axis=(1, 2))
+_lay_sd = np.sqrt((_kf_sd ** 2).sum(axis=(1, 2)))
+_on = _lay > 0
+S1["xz_map"] = dict(power_xz=(_pxz / _pxz[_pxz > 0].mean()).tolist(), flux_xz=(_fxz / _fxz.max()).tolist(),
+                    layer_power_rel=(_lay / _lay[_on].mean()).tolist(), layer_power_rel_sd=(_lay_sd / _lay[_on].mean()).tolist(),
+                    n_layers_with_power=int(_on.sum()), layer_rel_sd_max=float((_lay_sd[_on] / _lay[_on]).max()),
+                    xz_peak_over_mean=float(_pxz[_pxz > 0].max() / _pxz[_pxz > 0].mean()))
+
+# ---- thermal: temperature-rise chain, flow and pressure-drop components for every variant's base case
+
+
+def _th_detail(case_dir, cfg_path):
+    rows = list(csv.DictReader(open(f"{case_dir}/channel_results.csv", encoding="utf-8-sig")))
+    c_ = yaml.safe_load(open(cfg_path))
+    a = {k: np.array([float(r[k]) for r in rows]) for k in rows[0] if k != "wall_regime"}
+    reg = [r["wall_regime"] for r in rows]
+    i = int(a["T_fuel_centre_C"].argmax())
+    T_in = c_["operating_point"]["inlet_temp_C"]
+    return dict(
+        n_nodes=len(rows), peak_node=i, z_peak_mm=float(a["z_m"][i] * 1e3),
+        chain_at_peak_C=dict(T_inlet=T_in, T_water=float(a["T_water_C"][i]), T_wall=float(a["T_wall_C"][i]),
+                             T_clad_inner=float(a["T_clad_inner_C"][i]), T_fuel_surface=float(a["T_fuel_surface_C"][i]),
+                             T_fuel_centre=float(a["T_fuel_centre_C"][i])),
+        rise_at_peak_K=dict(coolant=float(a["T_water_C"][i] - T_in),
+                            wall_minus_water=float(a["T_wall_C"][i] - a["T_water_C"][i]),
+                            clad=float(a["T_clad_inner_C"][i] - a["T_wall_C"][i]),
+                            gap=float(a["T_fuel_surface_C"][i] - a["T_clad_inner_C"][i]),
+                            fuel=float(a["T_fuel_centre_C"][i] - a["T_fuel_surface_C"][i])),
+        Re_min=float(a["Re_liquid"].min()), Re_max=float(a["Re_liquid"].max()),
+        regimes={x: reg.count(x) for x in sorted(set(reg))}, first_regime=reg[0],
+        dp_Pa=dict(friction=float(a["dp_friction_Pa"].sum()), gravity=float(a["dp_gravity_Pa"].sum()),
+                   acceleration=float(a["dp_accel_Pa"].sum())),
+        exit_quality=float(a["quality"][-1]), exit_void=float(a["void_fraction"][-1]),
+        void_max=float(a["void_fraction"].max()), rho_mix_min=float(a["rho_mix_kg_m3"].min()),
+        q_wall_peak_MW_m2=float(a["q_wall_W_m2"].max() / 1e6), h_conv_range=[float(a["h_conv_W_m2K"].min()), float(a["h_conv_W_m2K"].max())],
+        chf_margin_derated_min=float(a["CHF_margin_derated"].min()),
+        z_chf_min_mm=float(a["z_m"][int(a["CHF_margin_derated"].argmin())] * 1e3),
+        T_wall_max_C=float(a["T_wall_C"].max()), T_clad_inner_max_C=float(a["T_clad_inner_C"].max()))
+
+
+_TH_VARIANTS = {"L040": (f"{TH}/cases/base", f"{TH}/config.yaml"),
+                "L035": (f"{DER}/thermal_L035/cases/base", f"{DER}/thermal_L035/config.yaml"),
+                "L035_endcorr": (f"{DER}/thermal_L035_endcorr/cases/base", f"{DER}/thermal_L035_endcorr/config.yaml")}
+S1["thermal_detail"] = {k: _th_detail(*v) for k, v in _TH_VARIANTS.items() if os.path.exists(v[0])}
+for _td in S1["thermal_detail"].values():
+    _td["dp_total_Pa"] = sum(_td["dp_Pa"].values())
+    _td["dp_gravity_share"] = _td["dp_Pa"]["gravity"] / _td["dp_total_Pa"]
+    _td["conduction_rise_K"] = sum(_td["rise_at_peak_K"][k] for k in ("clad", "gap", "fuel"))
+S1["thermal_config"] = yaml.safe_load(open(f"{TH}/config.yaml"))
+
+
+def _scan(path):
+    return [{k: _num(v) for k, v in r.items()} for r in csv.DictReader(open(path))]
+
+
+S1["power_scan"] = {k: _scan(p) for k, p in (("L040", f"{TH}/scan_all.csv"), ("L035", f"{DER}/thermal_L035/scan_all.csv"),
+                                               ("L035_endcorr", f"{DER}/thermal_L035_endcorr/scan_all.csv")) if os.path.exists(p)}
+S1["allowable"] = {k: {r["case"]: {kk: _num(vv) for kk, vv in r.items() if kk != "case"}
+                       for r in csv.DictReader(open(p))}
+                   for k, p in (("L040", f"{TH}/allowable_power.csv"), ("L035", f"{DER}/thermal_L035/allowable_power.csv"),
+                                ("L035_endcorr", f"{DER}/thermal_L035_endcorr/allowable_power.csv")) if os.path.exists(p)}
+
+# summary of the power scans: highest power, lowest CHF ratio there, hottest inner clad anywhere in the scan
+S1["power_scan_summary"] = {}
+for _k, _rows in S1["power_scan"].items():
+    _pmax = max(r["power_MW"] for r in _rows)
+    S1["power_scan_summary"][_k] = dict(
+        n_points=len(_rows), n_cases=len({r["case"] for r in _rows}), n_powers=len({r["power_MW"] for r in _rows}),
+        power_min_MW=min(r["power_MW"] for r in _rows), power_max_MW=_pmax,
+        chf_derated_min_at_max_power=min(r["chf_derated"] for r in _rows if r["power_MW"] == _pmax),
+        T_clad_inner_max_C=max(r["T_clad_inner_C"] for r in _rows))
+
+# ---- inventory of every retained statepoint (settings, statistics, cost)
+_inv = []
+for q in sorted(glob.glob(f"{DATA}/**/statepoint.*.h5", recursive=True)):
+    d = _sp_any(q)
+    d["path"] = os.path.relpath(q, DATA)
+    d["group"] = d["path"].split("/")[0]
+    _inv.append(d)
+_main = [d for d in _inv if d["group"] != "development"]
+S1["run_inventory"] = dict(
+    runs=_inv, n_statepoints=len(_inv), n_main=len(_main), n_development=len(_inv) - len(_main),
+    active_histories_total=sum(d["active_histories"] for d in _inv),
+    active_histories_main=sum(d["active_histories"] for d in _main),
+    active_histories_total_M=sum(d["active_histories"] for d in _inv) / 1e6,
+    active_histories_main_M=sum(d["active_histories"] for d in _main) / 1e6,
+    runtime_h_total=sum(d["runtime_s"] for d in _inv) / 3600, runtime_h_main=sum(d["runtime_s"] for d in _main) / 3600,
+    runtime_max_min=max(d["runtime_s"] for d in _inv) / 60,
+    histories_per_s_hex=M["baseline_hex"]["batches"] * M["baseline_hex"]["particles"] / M["baseline_hex"]["runtime_s"],
+    first_date=min(d["date"] for d in _inv), last_date=max(d["date"] for d in _inv))
+# ---- the CFD attempt: OpenFOAM surfaceCheck of the STL export of the final design (log kept in development/)
+import re as _re  # noqa: E402
+_sc = f"{DEV}/openfoam_v4/surfacecheck.txt"
+if os.path.exists(_sc):
+    _t_ = open(_sc).read()
+    _bb = [float(v) for v in _re.findall(r"-?\d+\.\d+", _t_.split("Bounding Box :")[1].splitlines()[0])]
+    S1["openfoam_check"] = dict(
+        version=int(_re.search(r"Version:\s+(\d+)", _t_).group(1)), triangles=int(_re.search(r"Triangles\s+:\s+(\d+)", _t_).group(1)),
+        vertices=int(_re.search(r"Vertices\s+:\s+(\d+)", _t_).group(1)), bbox_lo_m=_bb[:3], bbox_hi_m=_bb[3:],
+        bbox_cm=[100 * (b - a) for a, b in zip(_bb[:3], _bb[3:])], log_complete="Mesh is" in _t_ or "Surface is" in _t_)
+M["season1"] = S1
+
 # ---- CSV exports of tables used in the paper
 EXP = f"{PAPER}/exports"
 os.makedirs(EXP, exist_ok=True)

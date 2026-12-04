@@ -1,0 +1,132 @@
+% =======================================================================================
+\section{Discussion}\label{sec:discussion}
+% =======================================================================================
+\subsection{What the results support}
+Within the model, a graphite lattice with \DtwoO{} annuli and natural-uranium metal has $\kinf \approx 1.06$, so the combination can sustain a chain reaction on natural uranium at the cell level. The \DtwoO{} supplies more than the whole excess reactivity: without it the lattice is subcritical ($\kinf = 0.944$). Light water in the same location is not a substitute ($\kinf = 0.463$). In the original \SI{0.40}{\metre} thermal model the fuel and clad remain below the adopted limits in every case. At the actual \SI{0.35}{\metre} fuel length, with the end layers of the power tally corrected, the base case still does (\SI{550}{\celsius}). Low gap conductance, or a cosine shape with a hot-channel factor, takes the fuel above \SI{650}{\celsius} at \SI{0.2}{\mega\watt}, and covering every case would need a channel rating of about \SI{0.18}{\mega\watt}. CHF margins stay far above requirement throughout. The governing uncertainties are the gap conductance and the axial power shape at the fuel ends.
+
+\subsection{What the design history shows}
+The design history (Section~\ref{sec:evolution}) holds three lessons that matter beyond this project.
+
+\paragraph{A bare module cannot answer a lattice question.} Twelve bare-module runs gave $k$ between 0.047 and 0.381, with flux shapes dominated by leakage. They could not show whether the moderator arrangement worked, because a block a few tens of centimetres across loses most of its neutrons whatever its composition. The question only became answerable once the boundary was made reflective. A reflected cell isolates the lattice physics from the size of the core, which is then handled separately, here by the assumed leakage.
+
+\paragraph{Thermal scattering data matter.} The bare-module runs also omitted $S(\alpha,\beta)$ data. For graphite and heavy water, whose chemical binding changes the scattering of thermal neutrons substantially, this is not a small correction. The change to reflective boundaries and the introduction of $S(\alpha,\beta)$ happened in the same run (v10), so the history cannot separate their effects.
+
+\paragraph{Several changes at once hide their causes.} The final step, from v10-3 ($\kinf = 1.02734$) to the final cell ($1.05892$), combined a change of fuel form, cladding and tube material, carrier material and temperatures. The \SI{5803}{\pcm} gained from v10 to the final cell is therefore the result of a design sequence, not a set of separable effects. Season~2 should change one thing per run, so that each design decision has its own measured worth.
+
+\subsection{Coolant-void reactivity is the central safety issue}
+The strongly positive void response follows from the neutron balance of a natural-uranium lattice. With low fissile content, fuel absorption competes weakly with parasitic capture, and hydrogen capture in the coolant is a significant loss. When graphite and \DtwoO{} already provide adequate moderation, removing the coolant removes mostly absorption and little needed moderation, so reactivity rises. The RBMK-type cell has 2~wt\% fuel, which absorbs a larger share of thermal neutrons, so the coolant's capture matters less, and its fresh-fuel void response is near zero. This is consistent with the qualitative account in INSAG-7~\citep{insag7}: the RBMK's dangerous positive void reactivity grew with fuel burnup and with the withdrawal of absorbers, and post-accident measures included higher enrichment and additional absorbers. On this evidence, the natural-uranium concept starts from a worse position than fresh RBMK fuel: about $3.7\beta$ of full-void reactivity in the infinite lattice, before any burnup.
+
+The sign reversal in Fig.~\ref{fig:locabox}a is a design-relevant finding. The coolant effect depends on how much \DtwoO{} is present. In this geometry, however, it becomes non-positive only at \DtwoO{} inventories too small to keep the lattice critical. Reducing the void effect would therefore require changing the lattice itself, for example a smaller coolant volume fraction per channel, a different graphite pitch, or a coolant that is not a hydrogenous absorber. Lattice-pitch or channel-geometry optimisation against the void coefficient is the most important next design step. The infinite-lattice numbers are upper bounds on the magnitude in one respect: in a finite core, voiding also raises leakage. That reduction cannot be estimated without a full-core model.
+
+\subsection{Heavy-water drain as a reactivity feature}
+The \DtwoO{} worth ($17.7\beta$) is several times the full-void reactivity ($3.7\beta$) and twice the excess reactivity. As a \emph{static} lever, draining the annulus is therefore more than sufficient to overwhelm the void effect. Whether it could serve as a shutdown means depends on things not analysed here. Drainage must be fast compared with a voiding transient. It must be passive and reliable, for example gravity drain on loss of power. It must also be spatially uniform, whereas a real drain would empty from the top. A partial drain also shifts the void response towards negative (Fig.~\ref{fig:locabox}a), which is favourable during a drain but means the void coefficient varies with the state of the \DtwoO{} circuit. The \DtwoO{}-into-\HtwoO{} substitution result has a safety reading of its own: an inner-pressure-tube breach that floods the annulus with light water would be strongly negative in reactivity, at the cost of \DtwoO{} downgrading.
+
+\subsection{Thermal margins}
+The thermal results are dominated by conduction. The wall is held close to saturation by nucleate boiling, the critical heat flux is far away, and the fuel centreline temperature follows from the saturation temperature plus the steps across the clad, the gap and the fuel. Two consequences follow. First, the gap conductance, which is assumed, matters more than any hydraulic parameter: halving it from \SI{10000}{} to \SI{5000}{\watt\per\metre\squared\per\kelvin} lowers the allowable power at the \SI{650}{\celsius} limit from \SI{0.338}{} to \SI{0.242}{\mega\watt} in the original model and from \SI{0.246}{} to \SI{0.176}{\mega\watt} in the corrected one. Second, the axial power shape near the fuel ends, next to the \DtwoO{} end plates, sets the hot spot once the tally is placed correctly. The end plates are an artefact of the reflected single-cell model (Section~\ref{sec:limits}), so the end peak may be weaker in a real channel, but it cannot be dismissed without a model that represents the channel ends.
+
+\subsection{Context}
+Natural-uranium pressure-tube reactors moderated entirely by heavy water are mature technology~\citep{iaea_trs407}. The concept here trades part of that \DtwoO{} for graphite. The present results show the price: in this lattice the coolant behaves as a net absorber, as in the RBMK, but more strongly, because the fuel is natural uranium. Whether a re-optimised lattice can keep the \DtwoO{} saving while bringing the void reactivity near zero is the decisive open question.
+
+The geometry fixes the \DtwoO{} inventory: \SI{5938}{\centi\metre\cubed}, or \SI{6.5}{\kilo\gram}, per cell, of which 16\% sits in the end plates. That is \SI{0.49}{\kilo\gram} of \DtwoO{} per kg of uranium and about \SI{33}{\kilo\gram} per MW(th) at the assumed \SI{0.2}{\mega\watt} per cell. A comparison with heavy-water-moderated designs on the same basis needs their published inventories and is left to future work. The volume ratios also clarify the void result. The proposed cell carries far \emph{less} light water per unit fuel volume than the RBMK-type cell (0.44 versus 1.14), yet its void reactivity is far larger. The difference therefore comes from the natural-uranium neutron balance, not from the amount of coolant.
+
+Table~\ref{tab:types} places the concept qualitatively beside its two parent designs.
+
+\begin{table}[h]
+\centering\small
+\caption{Qualitative comparison with the parent reactor types~\citep{insag7,iaea_trs407}. The last row refers only to the single-cell calculations of this work.}
+\label{tab:types}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & RBMK & PHWR / CANDU & This concept \\
+\midrule
+Fuel & Enriched UO$_2$ & Natural UO$_2$ & Natural U metal \\
+Moderator & Graphite & \DtwoO{} (separate calandria) & Graphite + \DtwoO{} annulus \\
+Coolant & Boiling \HtwoO{} & Pressurised \DtwoO{} & Boiling \HtwoO{} \\
+Fuel channels & Pressure tubes & Pressure tubes & Pressure tubes \\
+Fresh-fuel cell void effect (this work) & $\approx 0$ (2~wt\% cell) & not computed & strongly positive \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% =======================================================================================
+\section{Limitations and known biases}\label{sec:limits}
+% =======================================================================================
+\paragraph{Single-cell neutronics.} All multiplication factors are for a reflected cell with fresh fuel, no control rods and no burnup. The 3\% leakage value is an assumption; no finite-core calculation was made.
+\paragraph{Model variants and statistics.} The void results come from the box model, not the hexagonal prism. They are supported by the cross-checks of Section~\ref{sec:drainres} but were not repeated on the hexagonal model. The quick sweeps used 20{,}000 neutrons per batch. Uncertainties are statistical only; no nuclear-data uncertainty was propagated.
+\paragraph{Material idealisations.} Zr was modelled at \SI{4.0}{\gram\per\centi\metre\cubed} instead of about 6.5, and graphite at 2.0 instead of the \SIrange{1.6}{1.85}{\gram\per\centi\metre\cubed} typical of nuclear grades. The lower Zr density almost certainly overstates $\kinf$, because less zirconium means less parasitic capture. The direction of the graphite effect depends on the moderation regime. Neither was quantified, and both bear directly on the narrow \SI{5.6}{\percent} leakage margin. E110 was approximated as pure Zr, and impurities and boron-equivalent contamination of the graphite were ignored.
+\paragraph{No validation.} Neither cell was compared with a criticality benchmark or with RBMK data.
+\paragraph{No feedback coefficients.} Fuel-, graphite- and \DtwoO{}-temperature coefficients and the power coefficient were not computed. The \DtwoO{} was held at \SI{294}{\kelvin} despite the assumed heat share.
+\paragraph{One-dimensional thermal model.} The 18 rods are lumped. The liquid Reynolds number lies between \num{2.4e3} and \num{8.2e3}, well below the $10^4$ validity limit of Dittus--Boelter, but the Thom branch governs every node. Subcooled void, spacers, flow instability and transients are absent. The mass flow is set by the exit-quality target, not by a loop. The \SI{100}{\celsius} inlet is a calculation choice, not a plant value. The original \SI{0.40}{\metre} length is corrected in Section~\ref{sec:th035}, where power is still taken as uniform within each \SI{2}{\centi\metre} tally layer. Uranium-metal swelling and dimensional instability under irradiation, which limit metallic fuel in practice, are not modelled.
+\paragraph{One-way coupling.} The thermal results do not feed back into cross-sections or densities.
+\paragraph{Axial end plates.} Because the cell is reflected axially, the \SI{2.5}{\centi\metre} \DtwoO{} and graphite end plates appear in the infinite lattice as \SI{5}{\centi\metre} moderator layers between \SI{35}{\centi\metre} fuel segments. A real channel with continuous fuel strings would not have them. Their effect on $\kinf$ was not isolated; they hold 16\% of the \DtwoO{}. They also raise the linear power at the fuel ends to 1.29 times the mean (Section~\ref{sec:th035}).
+\paragraph{Design history.} The earlier design versions differ from each other in several respects at once (geometry, fuel, materials, boundary, $S(\alpha,\beta)$ data and statistics), and two have no retained statepoint. Their $k$ values document the sequence but are not comparable with each other or with the final cell. The exploratory model of Appendix~\ref{app:devrecord} was overwritten after its run, so its inputs are only partly known.
+\paragraph{Retained data.} Two runs quoted in the text, the box-model baseline that produced the thermal power map and an earlier 20{,}000-neutron box baseline, have no retained statepoint; their values come from the result tables written at the time. The power-map difference was checked against the retained tally (Section~\ref{sec:th035}).
+
+Table~\ref{tab:bias} collects the known, unquantified modelling biases and their expected direction.
+
+\begin{table}[h]
+\centering\small
+\caption{Known modelling biases in the neutronics (none quantified in this work).}
+\label{tab:bias}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & Modelled & More realistic & Expected effect on $\kinf$ \\
+\midrule
+Zr density (clad, pressure tubes) & \SI{4.0}{\gram\per\centi\metre\cubed} & ${\approx}\SI{6.5}{\gram\per\centi\metre\cubed}$ & Decrease (more capture) \\
+Clad alloy & Pure Zr & E110 (Zr--1\%Nb) & Small decrease \\
+Graphite density & \SI{2.0}{\gram\per\centi\metre\cubed} & \SIrange{1.6}{1.85}{\gram\per\centi\metre\cubed} & Sign uncertain \\
+Graphite impurities & None & Boron-equivalent impurity & Decrease \\
+\DtwoO{} temperature & \SI{294}{\kelvin} & Heated by 10\% heat share & Decrease \\
+Fuel temperature & \SI{900}{\kelvin} & ${\le}\SI{759}{\kelvin}$ (thermal model) & Small increase \\
+Axial end plates & \DtwoO{} + graphite layers & Continuous fuel strings & Uncertain \\
+Leakage & None (reflected) & Finite core & Decrease; break-even \SI{5.6}{\percent} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% =======================================================================================
+\section{Conclusions}\label{sec:conclusions}
+% =======================================================================================
+Season~1 took the concept from a sketch, through 18 CAD design versions and 54 retained Monte Carlo runs, to a characterised unit cell. The design history shows how the question was made answerable: bare modules with vacuum boundaries (best $k = 0.381$) gave way on 27~September to a reflected cell with thermal-scattering data and an assumed leakage, and the reflective series rose from $\kinf = 0.99762$ to the final 1.05892.
+
+A CAD-to-DAGMC-to-OpenMC model of the final cell, a natural-uranium, graphite-moderated pressure-tube cell with a \DtwoO{} annulus, gives $\kinf = \num{1.05892 \pm 0.00053}$. That is an excess reactivity of \SI{5564}{\pcm}, which would tolerate up to \SI{5.6}{\percent} leakage. This makes criticality on natural uranium plausible but not demonstrated: the margin is thin, and the modelled Zr density is optimistic. The \DtwoO{} annulus is indispensable. Draining it removes \SI{11529 \pm 70}{\pcm}, about twice the excess reactivity, and replacing it with light water drops $\kinf$ to 0.46, so the \DtwoO{} is a very strong static reactivity lever.
+
+The coolant-void reactivity is strongly positive, about \SI{+23}{\pcm} per percent void and \SI{+2432 \pm 91}{\pcm} at full void. In contrast, the reference RBMK-type cell with 2~wt\% fresh fuel shows no void effect distinguishable from zero. The coolant effect reverses sign only when so much \DtwoO{} is removed that the lattice is no longer critical. This void behaviour, not criticality, is the property that most constrains the concept.
+
+Heat removal limits the channel rating, not the concept. At an assumed \SI{0.2}{\mega\watt} per channel, the original \SI{0.40}{\metre} thermal model gives a peak centreline temperature of \SI{486}{\celsius}, or \SI{614}{\celsius} in the most pessimistic case. Rerun at the \SI{0.35}{\metre} CAD fuel length, with the partly filled end layers of the power tally corrected, the base case reaches \SI{550}{\celsius} and the low-gap-conductance case \SI{696}{\celsius}. The fuel limit then allows \SIrange{0.176}{0.285}{\mega\watt} per channel, so the assumed \SI{0.2}{\mega\watt} is not inside the envelope in every case. Fuel temperature, not CHF, is limiting in all 36 combinations of case, limit and model version; the linear-power peak at the fuel ends, next to the \DtwoO{} end plates, is the main contributor. Each cell holds \SI{6.5}{\kilo\gram} of \DtwoO{}.
+
+% =======================================================================================
+\section{Season 2 programme}\label{sec:season2}
+% =======================================================================================
+Season~2 will turn the open questions of this report into new calculations. Unlike Season~1, it will include redesign and new transport runs. Table~\ref{tab:season2} maps each limitation identified above to the planned work and to the Season~1 result it would test. The order follows the importance argued in Section~\ref{sec:discussion}: the void coefficient first, the finite core second, and the material and thermal refinements after that.
+
+\begin{table}[h]
+\centering\small
+\caption{Season~2 programme: each gap identified in Season~1, the planned work and the Season~1 result it tests.}
+\label{tab:season2}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.42\textwidth}p{0.3\textwidth}@{}}
+\toprule
+Gap in Season~1 & Planned Season~2 work & Season~1 result tested \\
+\midrule
+Positive void coefficient & Redesign the lattice (pitch, coolant volume per channel, annulus thickness) against the void coefficient, one change per run & \SI{+22.8}{\pcm} per \% void; sign change only below criticality \\
+Assumed 3\% leakage & Full-core three-dimensional OpenMC model with control-rod channels and a reflector; void reactivity in the core & $\kinf$, break-even leakage \SI{5.6}{\percent} \\
+Material idealisations & Rerun with Zr at \SI{6.5}{\gram\per\centi\metre\cubed}, E110 composition, graphite at nuclear-grade density with impurity, heated \DtwoO{} & $\kinf = 1.05892$ \\
+Axial end plates & Model continuous fuel strings or several stacked cells & End power peak 1.29; 16\% of \DtwoO{} in end plates \\
+One-dimensional thermal model & Three-dimensional subchannel or CFD model of the 18-rod channel (the OpenFOAM route of Appendix~\ref{app:devrecord}), with the inlet region resolved & Peak fuel \SI{550}{\celsius}; allowable \SIrange{0.176}{0.285}{\mega\watt} \\
+One-way coupling & Iterate OpenMC temperatures and densities with the thermal model until consistent & Table~\ref{tab:consist} \\
+No feedback coefficients & Fuel, graphite, \DtwoO{} and power coefficients from paired runs & --- \\
+No validation & Benchmark the CAD--DAGMC--OpenMC workflow on published critical experiments with graphite and heavy water & All $k$ values \\
+Box model for void & Repeat the void sweep on the hexagonal model at 50{,}000 neutrons per batch & Box-model void results \\
+Static drain only & Drain dynamics: time to drain against a voiding transient; partial, top-down drain & \SI{-11529}{\pcm} worth \\
+Fresh fuel only & Depletion with burnup-dependent void reactivity & Fresh-fuel results \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Season~2 will reuse the infrastructure built in Season~1: the CAD-to-DAGMC route, the statepoint-reading scripts, the numeric audit and the regression tests. Every new value will enter the text through the same machine-readable record (Appendix~\ref{app:repro}).

@@ -10,6 +10,16 @@ Adarsh Hazra — 10th-grade student and nuclear-engineering enthusiast.
 
 I would like to thank Md Sifath for converting my reactor blueprints into STEP CAD geometry. After I shared the drawings and explained how the design was intended to fit together, he used his CAD skills to create the 3D model files. His work helped carry the project from paper sketches into CAD geometry for the later modelling work. Read the [full acknowledgment](docs/acknowledgments.md).
 
+## Season 1 complete
+
+Season 1, everything done from the first sketch to the analysed unit cell, is written up in one report:
+**[`paper/season1/season1.pdf`](paper/season1/season1.pdf)** (60 pages; Adarsh Hazra and Md Sifath).
+It covers the 18 earlier design versions and the final cell, the full equation set, every neutronics case, the
+thermal model in three versions, the development record and the reproducibility record. Every number in it is
+traced to `paper/extracted_metrics.json`. Season 2 will redesign the lattice, rerun OpenMC and move from the
+one-dimensional channel model to three-dimensional and full-core models; see the
+[Season 2 roadmap](docs/season2-roadmap.md).
+
 ## Project overview
 
 The study explores whether a graphite-moderated core with a smaller heavy-water inventory could support a natural-uranium fuel cycle. It examines neutronics, heavy-water removal, coolant voiding, loss-of-coolant cases, and a one-dimensional thermal-hydraulics model for a fuel channel.
@@ -28,8 +38,8 @@ See [the neutronics results](neutronics/results/tables/) and [the thermal-hydrau
 
 ## Paper and raw data
 
-- [`paper/`](paper/) holds the research paper: `main.pdf` (v1) and `main_v2_draft.pdf` (an intermediate v2 draft with the cell volume inventory, the fuel-length correction, the radial power map and other additions). Every number in both is traced to `paper/extracted_metrics.json`, and `make` in `paper/` rebuilds metrics, figures, audit and PDF. See [paper/README.md](paper/README.md).
-- [`data/raw/`](data/raw/) holds the retained run outputs the paper is built from: all OpenMC statepoints, `summary.h5` and `model.xml` files for the proposed and RBMK-type cells, both DAGMC `.h5m` meshes with their STEP sources, and the thermal-hydraulics case outputs, with a SHA-256 manifest. See [data/raw/README.md](data/raw/README.md).
+- [`paper/`](paper/) holds the research paper: `main.pdf` (v1), `main_v2_draft.pdf` (an intermediate v2 draft with the cell volume inventory, the fuel-length correction, the radial power map and other additions) and the complete Season 1 report `season1/season1.pdf`. Every number in all three is traced to `paper/extracted_metrics.json`; `make` (v2 draft) and `make season1` in `paper/` rebuild metrics, figures, audit and PDF. See [paper/README.md](paper/README.md).
+- [`data/raw/`](data/raw/) holds the retained run outputs the paper is built from: all OpenMC statepoints, `summary.h5` and `model.xml` files for the proposed and RBMK-type cells, both DAGMC `.h5m` meshes with their STEP sources, and the thermal-hydraulics case outputs, with a SHA-256 manifest. `data/raw/development/` adds the statepoints and XML inputs of the earlier design versions. See [data/raw/README.md](data/raw/README.md).
 
 ## Figures
 
@@ -42,8 +52,8 @@ See [the neutronics results](neutronics/results/tables/) and [the thermal-hydrau
 ## Repository contents
 
 ```text
-paper/                 Research paper (v1 and v2 draft), metrics JSON, figures, and the scripts that build them
-data/raw/              Retained OpenMC statepoints, DAGMC meshes, and thermal-hydraulics outputs used by the paper
+paper/                 Research paper (v1, v2 draft, Season 1 report), metrics JSON, figures, and the scripts that build them
+data/raw/              Retained OpenMC statepoints, DAGMC meshes, thermal-hydraulics outputs and earlier design runs used by the paper
 neutronics/            OpenMC model source, workflows, saved result tables, and figures
 thermal_hydraulics/    One-dimensional channel model, configuration, results, and figures
 development/           Development history, version source files, and historical STEP geometry

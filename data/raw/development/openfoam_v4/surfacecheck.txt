@@ -1,0 +1,28 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+Build  : 14-7b05503f98a8
+Exec   : surfaceCheck -verbose somuv4.stl
+Date   : Sep 29 2026
+Time   : 15:29:50
+Host   : "adarsh"
+PID    : 8557
+I/O    : uncollated
+Case   : /root/openfoam_v4
+nProcs : 1
+sigFpe : Enabling floating point exception trapping (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 10)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Reading surface from "somuv4.stl" ...
+
+Statistics:
+Triangles    : 20788
+Vertices     : 6754
+Bounding Box : (-0.126873 -0.1465 -0.025) (0.126873 0.1465 0.375)
+

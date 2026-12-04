@@ -1,0 +1,274 @@
+% =======================================================================================
+\section{Nomenclature}\label{app:nomen}
+% =======================================================================================
+\begin{table}[h]
+\centering\small
+\caption{Symbols and abbreviations.}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{Neutronics}} & \multicolumn{2}{l@{}}{\emph{Thermal-hydraulics}} \\
+$\kinf$ & Infinite-lattice multiplication factor & $P$ & Channel power \\
+$\keff$ & Effective multiplication factor (screening estimate) & $\phi$ & Fraction of channel heat kept by the coolant (0.9) \\
+$\rho$, $\Delta\rho$ & Reactivity, reactivity change (pcm $=10^{-5}$) & $\dot m$, $G$ & Mass flow, mass flux \\
+$\beta$ & Delayed-neutron fraction ($^{235}$U, \SI{650}{\pcm}) & $h$, $h_f$, $h_{fg}$ & Enthalpy, saturated-liquid enthalpy, latent heat \\
+$L$, $L^{*}$ & Assumed leakage fraction, break-even leakage & $x$, $\alpha$ & Equilibrium quality, void fraction \\
+$f$ & Fraction of inventory removed & $\rho_f$, $\rho_g$ & Saturated liquid and vapour densities \\
+$\sigma$ & One standard deviation (statistical) & $C_0$, $V_{gj}$ & Drift-flux distribution parameter, drift velocity \\
+$H$ & Shannon entropy of the fission source & $D_h$, $A_{\mathrm{flow}}$ & Hydraulic diameter, flow area \\
+$r_1$ & Lag-1 autocorrelation of generation $k$ & $\mathrm{Re}$, $\mathrm{Pr}$, $\mathrm{Nu}$ & Reynolds, Prandtl, Nusselt numbers \\
+$b$ & Void coefficient (slope, pcm per \% void) & $f_D$ & Darcy friction factor \\
+$K_i$ & Kappa-fission tally of axial layer $i$ & $q'$, $q''_w$ & Linear heat rate per rod, wall heat flux \\
+$\ell_i$ & Fuel length inside tally layer $i$ & $h_c$, $h_{\mathrm{gap}}$ & Convective, gap heat-transfer coefficients \\
+ & & $k_f$, $k_c$ & Fuel, clad thermal conductivities \\
+ & & $T_b$, $T_w$, $T_{\mathrm{sat}}$, $T_{\mathrm{cl}}$ & Bulk, wall, saturation, fuel-centreline temperatures \\
+ & & $q''_{\mathrm{CHF}}$, CHFR, $F_d$ & Critical heat flux, CHF ratio, derating factor \\
+ & & $r_p$ & Hot-channel power factor \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Abbreviations}} \\
+CAD & Computer-aided design & DAGMC & Direct Accelerated Geometry Monte Carlo \\
+CFD & Computational fluid dynamics & LOCA & Loss of coolant (here: \DtwoO{} + \HtwoO{} removed) \\
+CHF & Critical heat flux & PHWR & Pressurised heavy-water reactor \\
+RBMK & Graphite-moderated boiling-water channel reactor & STEP & ISO 10303 CAD exchange format \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% =======================================================================================
+\section{Software, run settings and run inventory}\label{app:runs}
+% =======================================================================================
+\begin{table}[h]
+\centering\small
+\caption{Software environment.}
+\label{tab:software}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Component & Version / configuration \\
+\midrule
+Operating system & Ubuntu 24.04 on WSL2 \\
+OpenMC & 0.16.1-dev8, built from source with DAGMC (no MPI) \\
+DAGMC / MOAB & 3.2.4 / 5.6.0 \\
+CAD and conversion & Onshape STEP export; CAD\_to\_OpenMC 1.0.1~\citep{cad_to_openmc}, STL2 backend \\
+Nuclear data & ENDF/B-VII.1 HDF5 library \\
+CFD (attempted) & OpenFOAM 14~\citep{weller1998} \\
+Python & 3.12; thermal model uses iapws, NumPy, pandas, PyYAML; CoolProp for saturation properties \\
+Post-processing & h5py, NumPy, Matplotlib; pymoab for the geometry scripts \\
+Hardware & AMD Ryzen 7 7735HS (8 cores, 16 threads) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Eigenvalue settings of the runs of the final design, as read from the retained statepoints (seed 1 throughout).}
+\label{tab:settings}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Runs & Batches & Inactive & Neutrons per batch \\
+\midrule
+Hexagonal model: baseline, \DtwoO{} drain, LOCA & 60 & 15 & 50{,}000 \\
+Box model: baseline and 20\% void rerun & 100 & 30 & 50{,}000 \\
+Box model: void sweep, \DtwoO{} cases, \HtwoO{}-filled annulus & 60 & 15 & 20{,}000 \\
+RBMK-type cell: 0\% and 20\% void rerun & 100 & 30 & 75{,}000 \\
+RBMK-type cell: void sweep & 60 & 15 & 20{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:runs} lists every retained statepoint, 54 in all: 33 from the final design and the RBMK-type cell, and 21 from the earlier design versions. Together they hold \num{79713000} active histories (\num{58350000} in the runs of the final design and the reference cell) and \SI{26.87}{\hour} of wall-clock time (\SI{22.99}{\hour}). The runs span 11~September to 4~October 2026 (Fig.~\ref{fig:runs}). The longest, \SI{321.9}{\minute}, is the box-model case with 75\% of the \DtwoO{} removed. It ran with only 20{,}000 neutrons per batch, so its run time is an outlier that most likely reflects other load on the computer rather than the problem. The hexagonal-model runs processed about 1,431 histories per second, including inactive batches.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_runs.pdf}
+\caption{Every retained statepoint by date and wall-clock time. Marker area is proportional to the number of active histories.}
+\label{fig:runs}
+\end{figure}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}p{0.37\textwidth}lcccr@{}}
+\caption{Inventory of every retained statepoint, read from the files (paths relative to \texttt{data/raw/}). B/I/N: batches, inactive batches, neutrons per batch. Active histories in millions. ``---'': no combined $k$ in the file (too few active batches).}\label{tab:runs}\\
+\toprule
+Statepoint & Date & B/I/N & Active (M) & $k \pm \sigma$ & min \\
+\midrule
+\endfirsthead
+\multicolumn{6}{@{}l}{\footnotesize\emph{Table~\ref{tab:runs} continued}}\\
+\toprule
+Statepoint & Date & B/I/N & Active (M) & $k \pm \sigma$ & min \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\tabinput{tables/run_inventory}
+\end{longtable}
+}
+
+\clearpage
+% =======================================================================================
+\section{Material compositions}\label{app:comp}
+% =======================================================================================
+Tables~\ref{tab:adhex} and~\ref{tab:adrbmk} give the atom densities of every nuclide as OpenMC used them, read from the \texttt{summary.h5} files written by the runs (hexagonal baseline and RBMK-type 0\% void). The box model differs from the hexagonal model only in the temperatures of the graphite and the carrier (\SI{294}{\kelvin}) and in the fuel density (\SI{20.0}{\gram\per\centi\metre\cubed}).
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Atom densities (atoms per barn-centimetre) of the proposed cell, hexagonal model.}
+\label{tab:adhex}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc p{0.62\textwidth}@{}}
+\toprule
+Material & $T$ (K) & Total & Nuclides \\
+\midrule
+\tabinput{tables/atom_densities_hex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Atom densities (atoms per barn-centimetre) of the RBMK-type reference cell.}
+\label{tab:adrbmk}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lcc p{0.62\textwidth}@{}}
+\toprule
+Material & $T$ (K) & Total & Nuclides \\
+\midrule
+\tabinput{tables/atom_densities_rbmk}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\clearpage
+% =======================================================================================
+\section{Design-history data}\label{app:design}
+% =======================================================================================
+Tables~\ref{tab:designgeo} and~\ref{tab:designmat} give the geometry and the material inputs of every earlier design version. The geometry is measured on each version's DAGMC mesh as in Section~\ref{sec:geomethods}. The materials are read from the version's XML inputs. The flux-shape columns come from each version's mesh flux tally.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Geometry of the design versions measured on their DAGMC meshes, and flux-shape indicators from their mesh tallies. Ratios are volumes per unit fuel volume; ``centre/mean'' is the flux at the centre of the mid-plane layer over the mean of the mesh, ``end/peak'' the flux in the end layers over that in the peak layer.}
+\label{tab:designgeo}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lccc ccc c cc@{}}
+\toprule
+ & & & & \multicolumn{3}{c}{Volume per fuel volume} & & \multicolumn{2}{c}{Flux shape} \\
+\cmidrule(lr){5-7}\cmidrule(l){9-10}
+Version & Bounding box (cm) & Volumes & Fuel volumes & Graphite & \DtwoO{} & \HtwoO{} & Fuel (\%) & centre/mean & end/peak \\
+\midrule
+\tabinput{tables/design_geometry}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Material inputs of the design versions (densities in \si{\gram\per\centi\metre\cubed}, temperatures in kelvin in brackets).}
+\label{tab:designmat}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}llc cccc c l@{}}
+\toprule
+Version & Fuel, density, $T$ & $^{235}$U (atom fr.) & Zr clad & Graphite & \DtwoO{} & \HtwoO{} & Carrier & $S(\alpha,\beta)$ \\
+\midrule
+\tabinput{tables/design_materials}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\clearpage
+% =======================================================================================
+\section{Development record}\label{app:devrecord}
+% =======================================================================================
+\subsection{The first OpenMC test model}
+The first run of the project, on 11~September, tested the toolchain on a deliberately simple geometry. It was a graphite cylinder about \SI{10}{\metre} across and \SI{2}{\metre} high, with a uranium-metal region of \SI{19.1}{\gram\per\centi\metre\cubed} holding 9.00\% of its volume, meshed with CAD\_to\_OpenMC into two DAGMC volumes. It ran 10 batches (2 inactive) of 1,000 neutrons with a vacuum boundary and gave $k = \num{0.38052 \pm 0.01046}$. Its two mesh tallies ($30\times30\times40$ cells, flux and fission) covered one quarter of the block next to the uranium region. The run served only to show that a CAD-derived geometry could be transported and tallied end to end.
+
+\subsection{Exploratory run of the final geometry}
+Before the box and hexagonal models were built, the final geometry was run with an exploratory model on 28 and 29~September. Two statepoints were kept: 25 batches (5 inactive) of 10,000 neutrons, $k = \num{1.03654 \pm 0.00191}$, and 35 batches (5 inactive) of 50,000 neutrons, $k = \num{1.03471 \pm 0.00062}$, in \SI{43.5}{\minute}. The model input was later overwritten, so its materials and boundary are only partly known. Its $k$ must not be compared with the values of Section~\ref{sec:neutronics}. It is reported here because it carried the most detailed tallies of the project. They are shown in Fig.~\ref{fig:exploratory}:
+\begin{itemize}[nosep]
+\item a 200-group energy spectrum from \SI{1e-3}{\electronvolt} to \SI{1e7}{\electronvolt};
+\item cell-wide reaction rates;
+\item axial and radial profiles of flux and kappa-fission;
+\item $50\times50\times50$ flux and power meshes (cells of \SI{0.51}{\centi\metre} by \SI{0.59}{\centi\metre} by \SI{0.8}{\centi\metre});
+\item the current through the six outer surfaces.
+\end{itemize}
+
+The spectrum is well thermalised. 60.3\% of the flux lies below \SI{0.625}{\electronvolt}, 30.8\% between \SI{0.625}{\electronvolt} and \SI{100}{\kilo\electronvolt}, and 8.9\% above. The flux per unit lethargy peaks at \SI{0.0596}{\electronvolt}, slightly above the peak of a room-temperature Maxwellian, as expected when absorption hardens the thermal spectrum. The reaction rates per source neutron give a mean number of neutrons per fission of 2.459 and a capture-to-fission ratio of 1.376 in the cell as a whole. The ratio of neutron production to absorption, 1.0318, is close to, but not identical with, the combined $k$ of the run (1.03471). The surface current is exactly zero on all six faces, which confirms that the boundary was reflective. Axially, the kappa-fission peak is 1.231 times its mean over the 44 layers that hold fuel. Radially, the peak is 1.343 times its mean over the 14 bins that hold fuel. The script \texttt{cba.py} turned the axial profile into a power input for the CFD attempt described next.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_exploratory.pdf}
+\caption{Exploratory run of the final geometry (35 batches, 50,000 neutrons; an earlier model whose inputs were later overwritten, not comparable with the main results). (a) Neutron flux per unit lethargy, with the thermal ($<\SI{0.625}{\electronvolt}$) and fast ($>\SI{100}{\kilo\electronvolt}$) ranges shaded. (b) Axial profiles of kappa-fission and flux. (c) Radial profiles along $x$.}
+\label{fig:exploratory}
+\end{figure}
+
+\subsection{Attempt at a three-dimensional CFD model}
+A three-dimensional flow model of the channel was attempted with OpenFOAM~14~\citep{weller1998}. After the standard \texttt{pitzDaily} tutorial was run to check the installation, the final cell was exported as a triangulated STL surface and checked with \texttt{surfaceCheck} on 29~September. The surface had 20,788 triangles and 6,754 vertices, and its bounding box, \SI{25.37}{\centi\metre} by \SI{29.30}{\centi\metre} by \SI{40.0}{\centi\metre}, matched the cell. The check wrote sets of faces that it flagged for repair; the retained log is incomplete and does not record its final verdict. Turning a multi-body CAD model into a watertight, conformal fluid mesh, and setting up a boiling two-phase case on it, was beyond the time available. The project therefore used the one-dimensional channel model of Section~\ref{sec:thmethods}. A resolved three-dimensional model of the channel is part of the Season~2 programme (Section~\ref{sec:season2}).
+
+\clearpage
+% =======================================================================================
+\section{Figures produced by the original run scripts}\label{app:gallery}
+% =======================================================================================
+The run scripts wrote their own plots and tables at the time of the runs. Figures~\ref{fig:orig1} to~\ref{fig:orig3} reproduce them unchanged as a record. All the quantities they show are reported, re-extracted from the statepoints, in the main text.
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/entropy_baseline_plot.png}\caption{Entropy, baseline}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/entropy_drain_plot.png}\caption{Entropy, \DtwoO{} drain}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/entropy_loca_plot.png}\caption{Entropy, LOCA}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/results_compare_plot.png}\caption{Drain and LOCA compared}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/results_drain_plot.png}\caption{\DtwoO{} drain}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/results_loca_plot.png}\caption{LOCA}\end{subfigure}
+\caption{Neutronics plots written by the original run scripts (\texttt{drain\_runs.py}).}
+\label{fig:orig1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/results_baseline_table.png}\caption{Baseline table}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/results_drain_table.png}\caption{\DtwoO{} drain table}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/results_loca_table.png}\caption{LOCA table}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/void_results.png}\caption{Void sweep results}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.6\textwidth}\centering\includegraphics[width=\textwidth]{../../neutronics/results/figures/void_effect_chart.png}\caption{Void effect, proposed and RBMK-type cells}\end{subfigure}
+\caption{Result tables and void charts written by the original run scripts (\texttt{drain\_runs.py}, \texttt{sweep\_all.py}, \texttt{make\_void\_chart.py}).}
+\label{fig:orig2}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../thermal_hydraulics/results/figures/channel_energy_balance.png}\caption{Channel energy balance}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}\centering\includegraphics[width=\textwidth]{../../thermal_hydraulics/results/figures/cases_comparison.png}\caption{Case comparison}\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.6\textwidth}\centering\includegraphics[width=\textwidth]{../../thermal_hydraulics/results/figures/power_scan.png}\caption{Power scan}\end{subfigure}
+\caption{Thermal-hydraulic plots written by the original thermal model runs (\SI{0.40}{\metre} heated length).}
+\label{fig:orig3}
+\end{figure}
+
+\clearpage
+% =======================================================================================
+\section{Reproducibility and numeric audit}\label{app:repro}
+% =======================================================================================
+Figure~\ref{fig:authorworkflow} shows the working method as the first author drew it during the project. The record behind this report follows the same chain, from the CAD file to the number in the text, and every link in it can be checked.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/author_workflow.png}
+\caption{The simulation workflow as drawn by the first author during the project (reproduced from the project draft).}
+\label{fig:authorworkflow}
+\end{figure}
+
+\paragraph{Data.} The retained run folders are copied unchanged into \texttt{data/raw/}. \texttt{MANIFEST.sha256} lists a checksum for every file, so \texttt{sha256sum -c MANIFEST.sha256} confirms that nothing has changed. The thermal reruns are in \texttt{data/derived/} with their own manifest.
+
+\paragraph{Extraction.} \texttt{paper/scripts/extract\_metrics.py} reads the statepoints with h5py (Eq.~\ref{eq:tallystats}), the XML inputs, the \texttt{summary.h5} files, the geometry records and the thermal outputs. It writes every number used in the text to \texttt{extracted\_metrics.json}. No value is typed by hand into the scripts that make tables and figures; they read the JSON file.
+
+\paragraph{Geometry.} \texttt{cell\_volumes.py} and \texttt{development\_geometry.py} compute the volumes and sections of Sections~\ref{sec:concept} and~\ref{sec:evolution} from the DAGMC meshes (Eq.~\ref{eq:divergence}). Their outputs are committed, so the rest of the chain does not need MOAB.
+
+\paragraph{Numeric audit.} \texttt{audit\_numbers.py} extracts every number from the \LaTeX{} source of this report, including the generated tables. It accepts a number only if it matches a value in \texttt{extracted\_metrics.json} at the printed precision, directly or after a unit conversion (per cent, pcm, kilo- and milli-, kelvin to degrees Celsius, seconds to minutes, complements $1-v$). Numbers that are not results, such as section numbers, software versions, years and the parameters of the literature correlations of Section~\ref{sec:thmethods}, are on an explicit allow-list. A number that matches neither fails the audit.
+
+\paragraph{Tests.} The tests in \texttt{tests/} run on every push without OpenMC. They check the data checksums, that the extraction reproduces the committed JSON, that the thermal model reproduces the committed thermal outputs, and that the numeric audit passes for each version of the paper.
+
+\paragraph{Rebuilding.} From \texttt{paper/}, \texttt{make season1} runs the extraction, the tables, the figures and the audit, and builds this report.

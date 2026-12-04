@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='utf-8'?>
+<model>
+  <materials>
+    <material id="1" name="air" temperature="900">
+      <density value="0.00016" units="g/cm3"/>
+      <nuclide name="He4" ao="1.0"/>
+    </material>
+    <material id="2" name="carrier" temperature="294">
+      <density value="2.0" units="g/cm3"/>
+      <nuclide name="C0" ao="1.0"/>
+      <sab name="c_Graphite"/>
+    </material>
+    <material id="3" name="clad" temperature="600">
+      <density value="4.0" units="g/cm3"/>
+      <nuclide name="Zr90" ao="0.509355"/>
+      <nuclide name="Zr91" ao="0.111078"/>
+      <nuclide name="Zr92" ao="0.16978500000000002"/>
+      <nuclide name="Zr94" ao="0.17206200000000002"/>
+      <nuclide name="Zr96" ao="0.02772"/>
+      <nuclide name="Nb93" ao="0.01"/>
+    </material>
+    <material id="4" name="d20" temperature="294">
+      <density value="1.1" units="g/cm3"/>
+      <nuclide name="H2" ao="2.0"/>
+      <nuclide name="O16" ao="1.0"/>
+      <sab name="c_D_in_D2O"/>
+    </material>
+    <material id="5" name="fuel" depletable="true" temperature="1200">
+      <density value="20" units="g/cm3"/>
+      <nuclide name="O16" ao="2.0"/>
+      <nuclide name="U235" ao="0.0073"/>
+      <nuclide name="U238" ao="0.9927"/>
+    </material>
+    <material id="6" name="graphite" temperature="294">
+      <density value="2.0" units="g/cm3"/>
+      <nuclide name="C0" ao="1.0"/>
+      <sab name="c_Graphite"/>
+    </material>
+    <material id="7" name="h20" temperature="294">
+      <density value="0.6" units="g/cm3"/>
+      <nuclide name="H1" ao="2.0"/>
+      <nuclide name="O16" ao="1.0"/>
+      <sab name="c_H_in_H2O"/>
+    </material>
+    <material id="8" name="pressure" temperature="600">
+      <density value="4.0" units="g/cm3"/>
+      <nuclide name="Zr90" ao="0.5016375"/>
+      <nuclide name="Zr91" ao="0.10939499999999999"/>
+      <nuclide name="Zr92" ao="0.16721250000000001"/>
+      <nuclide name="Zr94" ao="0.169455"/>
+      <nuclide name="Zr96" ao="0.0273"/>
+      <nuclide name="Nb93" ao="0.025"/>
+    </material>
+    <material id="9" name="ref" temperature="294">
+      <density value="2.0" units="g/cm3"/>
+      <nuclide name="C0" ao="1.0"/>
+      <sab name="c_Graphite"/>
+    </material>
+  </materials>
+  <geometry>
+    <cell id="99999" fill="1" region="1 -2 3 -4 5 -6" universe="2"/>
+    <dagmc_universe id="1" auto_geom_ids="true" filename="/root/reactor_v10_v2/somuv2.h5m"/>
+    <surface id="1" type="x-plane" boundary="reflective" coeffs="-11.821249961853027"/>
+    <surface id="2" type="x-plane" boundary="reflective" coeffs="11.821249961853027"/>
+    <surface id="3" type="y-plane" boundary="reflective" coeffs="-13.649999618530273"/>
+    <surface id="4" type="y-plane" boundary="reflective" coeffs="13.649999618530273"/>
+    <surface id="5" type="z-plane" boundary="reflective" coeffs="-3.0"/>
+    <surface id="6" type="z-plane" boundary="reflective" coeffs="38.0"/>
+  </geometry>
+  <settings>
+    <run_mode>eigenvalue</run_mode>
+    <particles>50000</particles>
+    <batches>30</batches>
+    <inactive>0</inactive>
+    <source type="independent" strength="1.0" particle="neutron">
+      <space type="point">
+        <parameters>0.0 0.0 17.5</parameters>
+      </space>
+      <angle type="isotropic"/>
+      <energy type="discrete">
+        <parameters>2000000.0 1.0</parameters>
+      </energy>
+    </source>
+    <temperature_method>nearest</temperature_method>
+  </settings>
+  <tallies>
+    <mesh id="1">
+      <dimension>20 20 20</dimension>
+      <lower_left>-11.821249961853027 -13.649999618530273 -3.0</lower_left>
+      <upper_right>11.821249961853027 13.649999618530273 38.0</upper_right>
+    </mesh>
+    <filter id="1" type="mesh">
+      <bins>1</bins>
+    </filter>
+    <tally id="1" name="V10_V2_flux">
+      <filters>1</filters>
+      <scores>flux</scores>
+    </tally>
+  </tallies>
+</model>

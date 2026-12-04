@@ -1,0 +1,23 @@
+% =======================================================================================
+\section*{Data and code availability}
+\addcontentsline{toc}{section}{Data and code availability}
+% =======================================================================================
+Source code, STEP geometry, result tables and figure scripts are at \url{https://github.com/iamadarshsomehow/conceptual-reactor-research-by-adarsh}. Under \texttt{data/raw/} the repository holds everything this report is built from, with SHA-256 checksums:
+\begin{itemize}[nosep]
+\item the OpenMC statepoints and the \texttt{model.xml} input of every case of the final design, and both DAGMC geometries;
+\item under \texttt{data/raw/development/}, the statepoints and XML inputs of the earlier design versions and the OpenFOAM surface-check log;
+\item the thermal-hydraulic case outputs.
+\end{itemize}
+The DAGMC meshes of the earlier versions are not included because of their size. They can be regenerated from the STEP files in \texttt{development/}. The thermal reruns at the \SI{0.35}{\metre} fuel length are under \texttt{data/derived/}. The folder \texttt{tests/} checks on every push that the committed scripts reproduce the committed outputs. The folder \texttt{paper/} holds the extraction script (\texttt{extract\_metrics.py}), the geometry scripts (\texttt{cell\_volumes.py}, \texttt{development\_geometry.py}), the figure, table and audit scripts, and the machine-readable record of every reported value (\texttt{extracted\_metrics.json}). Appendix~\ref{app:repro} describes how to rebuild this report.
+
+\section*{Author contributions}
+\addcontentsline{toc}{section}{Author contributions}
+A.~Hazra conceived the reactor concept and drew the design blueprints. A.~Hazra also designed, ran and analysed every neutronics and thermal-hydraulic calculation and every design version, and wrote the report. M.~Sifath converted the first author's blueprints into the STEP CAD geometry, after the first author explained how the design was intended to fit together; that geometry is the basis of the DAGMC models of Sections~\ref{sec:concept} and~\ref{sec:evolution}. M.~Sifath also supported the project throughout.
+
+\section*{Acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
+The authors thank Mr.~Debraj Saha and Ms.~Debanki Sen for their guidance, and their families for their support. The developers of OpenMC, DAGMC, MOAB, CAD\_to\_OpenMC, OpenFOAM and the open Python scientific stack made this work possible with freely available software.
+
+\section*{Declaration of generative AI use}
+\addcontentsline{toc}{section}{Declaration of generative AI use}
+An AI assistant (Claude, Anthropic) was used to help write the post-processing, figure and audit scripts and to draft and edit the text of this report from the authors' results. The authors designed the reactor and the study, ran every simulation, and checked the text, figures and numbers, and they take responsibility for the content.

@@ -41,7 +41,10 @@ for v in vals:
         cand.add(w)
 cand = sorted(cand)
 
-tex = open(f"{PAPER}/{sys.argv[1] if len(sys.argv) > 1 else 'main.tex'}").read()
+TEX = f"{PAPER}/{sys.argv[1] if len(sys.argv) > 1 else 'main.tex'}"
+tex = open(TEX).read()
+# inline \input{...} files (relative to the .tex file); main.tex and main_v2_draft.tex have none
+tex = re.sub(r"\\(?:tab)?input\{([^}]*)\}", lambda m: open(os.path.join(os.path.dirname(TEX), m.group(1) + ("" if m.group(1).endswith(".tex") else ".tex"))).read(), tex)
 body = tex[tex.index(r"\begin{abstract}"):tex.index(r"\bibliographystyle")]
 # drop labels, refs, cites, file names, urls and comment lines
 body = re.sub(r"%.*", "", body)

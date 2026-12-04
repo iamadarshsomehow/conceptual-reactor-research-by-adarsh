@@ -54,6 +54,15 @@ paper/*.toc
 paper/*.synctex.gz
 paper/*.fls
 paper/*.fdb_latexmk
+paper/season1/*.aux
+paper/season1/*.log
+paper/season1/*.bbl
+paper/season1/*.blg
+paper/season1/*.out
+paper/season1/*.toc
+paper/season1/*.lof
+paper/season1/*.lot
+paper/season1/*.synctex.gz
 
 # Default output folder of thermal_hydraulics/src/run_cases.py and power_scan.py
 thermal_hydraulics/output/

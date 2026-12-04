@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<geometry>
+  <dagmc_universe id="1" filename="/root/reactor_test/reactor.h5m" auto_geom_ids="true"/>
+  <cell id="1" fill="1" region="-1"/>
+  <surface id="1" type="sphere" boundary="vacuum" coeffs="0 0 0 300"/>
+</geometry>

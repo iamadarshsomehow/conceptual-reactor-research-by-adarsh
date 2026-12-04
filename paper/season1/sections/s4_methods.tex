@@ -1,0 +1,229 @@
+% =======================================================================================
+\section{Methods}\label{sec:methods}
+% =======================================================================================
+\subsection{Workflow}
+The study followed the workflow of Fig.~\ref{fig:workflow}. A STEP model drawn in Onshape was meshed and converted with CAD\_to\_OpenMC~1.0.1 (STL2 backend)~\citep{cad_to_openmc} into a material-tagged DAGMC geometry in MOAB's \texttt{.h5m} format~\citep{tautges2009,wilson2010,tautges2004}, with eight material tags (\texttt{air}, \texttt{carrier}, \texttt{clad}, \texttt{d20}, \texttt{fuel}, \texttt{graphite}, \texttt{h20}, \texttt{pressure}) matched by name to OpenMC materials. CAD\_to\_OpenMC takes each tag from the first word of the STEP part name, so the tags follow directly from the part names chosen when the CAD model was drawn. Neutronics and thermal-hydraulics share the geometry. They are coupled one way only: OpenMC supplies the axial power shape, and no temperature or density returns to OpenMC. Figure~\ref{fig:authormethod} reproduces the first author's planning diagram of the project, which shows the intended phases; not every box in it was carried out in Season~1 (for example the iterative cross-check of OpenMC and thermal temperatures, Section~\ref{sec:consistency}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=12mm, text width=38mm, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (cad) at (0,0) {Concept sketch\\ $\rightarrow$ STEP CAD (Onshape)};
+\node[box] (dag) at (4.9,0) {CAD\_to\_OpenMC\\ $\rightarrow$ DAGMC \texttt{.h5m}};
+\node[box] (omc) at (9.8,0) {OpenMC eigenvalue,\\ ENDF/B-VII.1, $S(\alpha,\beta)$,\\ reflected single cell};
+\node[box] (stud) at (9.8,-2.1) {Baseline, \DtwoO{} drain,\\ LOCA, void sweeps;\\ RBMK-type reference cell};
+\node[box] (pw) at (4.9,-2.1) {Axial power shape\\ (kappa-fission mesh tally)};
+\node[box] (th) at (0,-2.1) {1-D channel model:\\ IAPWS-IF97, drift flux,\\ Thom, Biasi CHF};
+\node[box] (env) at (0,-4.2) {Temperature and\\ CHF envelope,\\ allowable power};
+\node[box] (sp) at (9.8,-4.2) {Statepoints $\rightarrow$ \texttt{extract\_metrics.py}\\ $\rightarrow$ tables, figures, audit};
+\draw[arr] (cad) -- (dag); \draw[arr] (dag) -- (omc); \draw[arr] (omc) -- (stud);
+\draw[arr] (omc.south west) -- (pw.north east); \draw[arr] (pw) -- (th); \draw[arr] (th) -- (env);
+\draw[arr] (stud) -- (sp);
+\draw[arr, dashed, gray] (env.east) -- node[below, font=\footnotesize, text=gray]{cross-check} (sp.west);
+\end{tikzpicture}
+\caption{Study workflow. Solid arrows carry data; the dashed arrow marks the one-way consistency check between the temperatures assumed in OpenMC and those computed by the thermal model (no feedback).}
+\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/author_methodology.png}
+\caption{The project plan as drawn by the first author during the study (reproduced from the project draft). It shows the intended phases: literature review, design hypothesis, sketch, CAD, shared inputs, then parallel neutronics and thermal-hydraulic branches joined by a power map and cross-checks.}
+\label{fig:authormethod}
+\end{figure}
+
+\subsection{Monte Carlo transport model}\label{sec:nmethods}
+Transport calculations used OpenMC~0.16.1-dev8 built with DAGMC~\citep{romano2015} and the ENDF/B-VII.1 library~\citep{chadwick2011}, with $S(\alpha,\beta)$ tables for graphite, H in H$_2$O and D in D$_2$O. Temperatures between library points were taken from the nearest library temperature. The hexagonal cell was bounded by a reflective hexagonal prism coincident with the block (edge \SI{14.65}{\centi\metre}) and by reflective planes at both ends. This represents an infinite lattice of identical cells, so the result is $\kinf$ for fresh fuel with no control rods, structures outside the cell, burnup or fission products.
+
+Every run analysed in the main model used 60 batches, of which the first 15 were inactive, with 50{,}000 neutrons per batch ($2.25\times10^{6}$ active histories). The initial source was a \SI{2}{\mega\electronvolt} isotropic point at the cell centre, and the random-number seed was OpenMC's default (1). These settings were read from the statepoints themselves. Each run took between \SI{34.9}{\minute} and \SI{45.4}{\minute} on an 8-core laptop processor, about 1,431 histories per second including inactive batches.
+
+\paragraph{Multiplication factor and reactivity.} OpenMC reports the combined estimator of $k$ (collision, absorption and track-length estimators combined with their covariances) and its standard deviation $\sigma_k$ over the $n$ active batches. Reactivity and reactivity changes are
+\begin{equation}
+\rho = 1-\frac{1}{k},\qquad
+\Delta\rho = \rho - \rho_0 = \left(\frac{1}{k_0}-\frac{1}{k}\right)\times 10^{5}\ \text{pcm},\qquad
+\sigma_{\Delta\rho} = 10^{5}\sqrt{\left(\frac{\sigma_k}{k^{2}}\right)^{2}+\left(\frac{\sigma_{k_0}}{k_0^{2}}\right)^{2}},
+\label{eq:drho}
+\end{equation}
+treating runs as statistically independent ($1\sigma$, statistical only). For orientation, reactivities are also expressed in units of the delayed-neutron fraction of thermal $^{235}$U fission, $\beta \approx \SI{650}{\pcm}$~\citep{lamarsh2001,duderstadt1976}. The effective delayed-neutron fraction of this lattice was not computed.
+
+\paragraph{Leakage screening.} A finite-system multiplication factor was estimated only as a screening quantity, with an assumed leakage fraction $L$:
+\begin{equation}
+\keff \approx \kinf(1-L),\qquad L = 0.03\ \text{(assumed)},\qquad \sigma_{\keff} = (1-L)\,\sigma_{\kinf}.
+\label{eq:leak}
+\end{equation}
+The value of $L$ was not calculated; it stands for a large, RBMK-sized core. The more informative quantity is the break-even leakage, the largest leakage fraction for which the estimate stays at or above one,
+\begin{equation}
+L^{*} = 1-\frac{1}{\kinf} = \rho .
+\label{eq:breakeven}
+\end{equation}
+The amount of fuel removed at which $\kinf$ or $\keff$ falls to one is found by linear interpolation between the two neighbouring cases $(f_a,k_a)$ and $(f_b,k_b)$,
+\begin{equation}
+f_{c} = f_a + \frac{k_a - k_c}{k_a-k_b}\,(f_b - f_a),\qquad k_c \in \{1,\ 1/(1-L)\}.
+\label{eq:crossing}
+\end{equation}
+
+\paragraph{Source convergence.} Convergence of the fission source was monitored with the Shannon entropy of the source sites on an $8\times8\times8$ mesh covering the cell~\citep{brown2006},
+\begin{equation}
+H = -\sum_{i=1}^{512} p_i\log_2 p_i,\qquad p_i = \frac{\text{source sites in mesh cell } i}{\text{all source sites}} .
+\label{eq:entropy}
+\end{equation}
+A run is taken as converged when $H$ has reached the band of $\pm2$ standard deviations of its active-batch mean before tallying starts.
+
+\paragraph{Inter-generation correlation.} Monte Carlo eigenvalue estimates of the standard deviation assume independent generations; positive correlation between successive generations makes the quoted $\sigma$ too small~\citep{gelbard1990}. The lag-1 autocorrelation of the generation-wise estimates $k_i$ over the $n$ active generations,
+\begin{equation}
+r_1 = \frac{\sum_{i=1}^{n-1}(k_i-\bar k)(k_{i+1}-\bar k)}{\sum_{i=1}^{n}(k_i-\bar k)^2},
+\label{eq:autocorr}
+\end{equation}
+was computed for the baseline as a check.
+
+\paragraph{Void coefficient.} The average reactivity change per percent void is the slope $b$ of a weighted least-squares line through the origin fitted to the $(x_i,\Delta\rho_i)$ points with weights $w_i = 1/\sigma_i^2$,
+\begin{equation}
+b = \frac{\sum_i w_i x_i \Delta\rho_i}{\sum_i w_i x_i^2},\qquad \sigma_b = \Big(\sum_i w_i x_i^2\Big)^{-1/2}.
+\label{eq:slope}
+\end{equation}
+The points share one reference run, so their errors are correlated and $\sigma_b$ is indicative only.
+
+\paragraph{Mesh tallies.} Flux and kappa-fission (recoverable fission energy) were tallied on regular meshes. The mean and standard deviation of each bin follow from the accumulated sum $S_1$ and sum of squares $S_2$ over the $n$ realisations,
+\begin{equation}
+\bar x = \frac{S_1}{n},\qquad \sigma_{\bar x} = \sqrt{\frac{S_2/n-\bar x^{2}}{n-1}},
+\label{eq:tallystats}
+\end{equation}
+read directly from the statepoints, without OpenMC's Python API.
+
+\subsection{Geometry measurement on the DAGMC mesh}\label{sec:geomethods}
+Each DAGMC volume is bounded by triangulated surfaces. Its volume follows from the divergence theorem applied to the facets,
+\begin{equation}
+V = \sum_{\text{surfaces } s} \epsilon_s \sum_{\text{triangles } t\in s} \frac{\mathbf{v}_0^{t}\cdot(\mathbf{v}_1^{t}\times\mathbf{v}_2^{t})}{6},
+\label{eq:divergence}
+\end{equation}
+where $\mathbf{v}_0,\mathbf{v}_1,\mathbf{v}_2$ are the triangle vertices and $\epsilon_s = +1$ if the volume is the forward-sense volume of the surface and $-1$ if it is the reverse one (MOAB's \texttt{GEOM\_SENSE\_2} tag). Volumes are summed by their \texttt{mat:} group. For the final cell the eight tagged materials sum to the volume of the hexagonal prism, and no volume is negative or untagged.
+
+The sections in Figs.~\ref{fig:sections}, \ref{fig:galleryxy} and~\ref{fig:galleryxz} were built from the same facets. Every triangle that crosses the section plane contributes one segment; the segments of a volume form closed outlines, which are filled on a pixel grid by an even--odd scan-line rule. Volumes are painted from the largest to the smallest, so nested parts (rods inside a channel inside a block) appear on top of the parts that enclose them. The section planes are offset by about \SI{0.01}{\centi\metre} from the mid-height and the axis so that they do not pass through mesh vertices.
+
+\subsection{Perturbation cases}
+In the \DtwoO{}-drain series the annulus density was scaled uniformly by $(1-f)$ for $f = 0, 0.25, 0.5, 0.75$, and at $f=1$ the annulus was filled with air. In the LOCA series the \DtwoO{} and the coolant densities were scaled together by the same factor (air at $f=1$). Coolant void was represented as a homogeneous saturated mixture at \SI{10}{\mega\pascal},
+\begin{equation}
+\rho_m = \alpha\rho_g + (1-\alpha)\rho_f,
+\label{eq:voidmix}
+\end{equation}
+with $\rho_f = \SI{0.6884}{\gram\per\centi\metre\cubed}$ and $\rho_g = \SI{0.0555}{\gram\per\centi\metre\cubed}$. All perturbations are uniform and static, so they are reactivity worths, not transients.
+
+\subsection{Box model}
+The void sweep and a supplementary set of \DtwoO{} cases were run with an earlier variant of the model (``box model''), which differs in three respects. It is bounded by a reflective rectangular box enclosing the hexagon, so about 25\% of the box cross-section lies outside the block and is not graphite. Its fuel density is \SI{20.0}{\gram\per\centi\metre\cubed} (uranium metal). Its graphite and carrier are at \SI{294}{\kelvin}. The box-model sweep cases used 60/15 batches with 20{,}000 neutrons. Its 0\% reference is a retained 100-batch (30 inactive), 50{,}000-neutron run, and the 20\% case was repeated with the same higher statistics. Absolute $\kinf$ values of the two models must not be compared. Reactivity differences within the box model are used, and Section~\ref{sec:drainres} shows that the box model reproduces the hexagonal model's \DtwoO{} worth to within about 10\%.
+
+\subsection{RBMK-type reference cell}
+A simplified RBMK-type cell was built as a separate DAGMC geometry and run with the same code and data. It consists of a $\SI{25}{\centi\metre}\times\SI{25}{\centi\metre}$ graphite cell (\SI{1.65}{\gram\per\centi\metre\cubed}, \SI{700}{\kelvin}) filled completely by its DAGMC volumes, with UO$_2$ fuel at 2.0~wt\% $^{235}$U (\SI{10.5}{\gram\per\centi\metre\cubed}, \SI{900}{\kelvin}), Zr at \SI{6.5}{\gram\per\centi\metre\cubed} and saturated water at \SI{7}{\mega\pascal}; it is \SI{60.0}{\centi\metre} high and has 41 volumes. A full 0--100\% void sweep used 60/15 batches with 20{,}000 neutrons; the 0\% and 20\% points were repeated with 100/30 batches and 75{,}000 neutrons. The cell is a trend comparison only. It is not validated against RBMK data and differs from the proposed cell in fuel, enrichment, geometry, moderator volume and pressure.
+
+\subsection{Thermal-hydraulic model}\label{sec:thmethods}
+A steady one-dimensional model (Python, IAPWS-IF97 properties~\citep{wagner2000}) lumps the 18 rods and their coolant into one channel of $N = 50$ axial nodes of height $\Delta z = L_h/N$, where $L_h$ is the heated length. The equations below are those of \texttt{thermal\_hydraulics/src/channel.py}; all thermophysical properties are evaluated at the local pressure.
+
+\paragraph{Axial power shape.} The relative power $f(\zeta)$, $\zeta = z/L_h$, has unit mean. For the OpenMC shape, the kappa-fission tally of the box-model baseline ($20\times20\times20$ mesh) is summed over $x$ and $y$ in each of the $n$ layers that carry power, $K_i$, and the layer values $K_i/\bar K$ are placed at $\zeta_i = (i+\tfrac12)/n$ and interpolated linearly to the node centres. The cosine alternative is
+\begin{equation}
+f(\zeta) \propto \cos\!\big[\pi(\zeta-\tfrac12)\big],\qquad \max f/\bar f = \pi/2 .
+\label{eq:cosine}
+\end{equation}
+
+\paragraph{End-layer correction.} The tally mesh spans $z_{\mathrm{lo}}$ to $z_{\mathrm{hi}}$ in layers $[z_i, z_{i+1}]$, while the fuel spans $[z_{f,0}, z_{f,1}]$. The fuel length inside layer $i$ and the linear power in it are
+\begin{equation}
+\ell_i = \max\!\big[0,\ \min(z_{i+1}, z_{f,1}) - \max(z_i, z_{f,0})\big],\qquad q_i = K_i/\ell_i ,
+\label{eq:endlayer}
+\end{equation}
+and $q_i/\bar q$ is placed at the centre of the fuel part of the layer. This option is off unless both ranges are given in the configuration, so the original runs are reproduced exactly.
+
+\paragraph{Mass flow and energy balance.} A fraction $\phi = 0.9$ of the fuel heat $P$ is assumed to stay in the coolant (the rest passes to the \DtwoO{}). The mass flow is fixed by the target exit quality $x_{\mathrm{ex}} = 0.07$ at the average-channel power,
+\begin{equation}
+\dot m = \frac{\phi P}{h_f + x_{\mathrm{ex}} h_{fg} - h_{\mathrm{in}}},\qquad G = \frac{\dot m}{A_{\mathrm{flow}}},
+\label{eq:mdot}
+\end{equation}
+and the enthalpy is marched up the channel,
+\begin{equation}
+h_{j+1} = h_j + \frac{\phi\, r_p P}{\dot m}\,\frac{f(\zeta_j)\,\Delta z}{L_h},\qquad x_j = \frac{h_j - h_f}{h_{fg}},
+\label{eq:energy}
+\end{equation}
+where $r_p$ is the hot-channel power factor ($r_p = 1.2$ in the hot-channel cases, with $\dot m$ unchanged) and $x$ is the equilibrium quality (negative when subcooled). The bulk temperature is that of liquid at $h_j$ while subcooled and $T_{\mathrm{sat}}$ otherwise.
+
+\paragraph{Void fraction.} The void fraction follows the Zuber--Findlay drift-flux model~\citep{zuber1965} with Ishii's distribution parameter and drift velocity~\citep{ishii1977},
+\begin{equation}
+\begin{gathered}
+\alpha = \frac{j_g}{C_0\, j + V_{gj}},\qquad j_g = \frac{Gx}{\rho_g},\qquad j = G\Big(\frac{x}{\rho_g}+\frac{1-x}{\rho_f}\Big),\\
+C_0 = 1.2-0.2\sqrt{\rho_g/\rho_f},\qquad V_{gj} = 1.41\Big[\frac{\sigma g(\rho_f-\rho_g)}{\rho_f^{2}}\Big]^{1/4},
+\end{gathered}
+\label{eq:driftflux}
+\end{equation}
+with subcooled-boiling void neglected ($\alpha = 0$ while $x\le 0$).
+
+\paragraph{Pressure drop.} The pressure is marched node by node with homogeneous friction, gravity and acceleration terms; spacer, inlet and exit losses are not included:
+\begin{equation}
+\Delta p_{\mathrm{fr}} = f_D(\mathrm{Re})\,\frac{G^{2}}{2\rho_h D_h}\,\Delta z,\qquad
+\Delta p_{\mathrm{gr}} = \rho_m g\,\Delta z,\qquad
+\Delta p_{\mathrm{ac}} = \Delta\!\left[G^{2}\Big(\frac{x^{2}}{\alpha\rho_g}+\frac{(1-x)^{2}}{(1-\alpha)\rho_f}\Big)\right],
+\label{eq:dp}
+\end{equation}
+with the homogeneous density $\rho_h = [x/\rho_g + (1-x)/\rho_f]^{-1}$, the drift-flux mixture density $\rho_m = \alpha\rho_g + (1-\alpha)\rho_f$, $\mathrm{Re} = GD_h/\mu$ with the McAdams two-phase viscosity $\mu = [x/\mu_g + (1-x)/\mu_f]^{-1}$, and the smooth-tube Darcy factor
+\begin{equation}
+f_D = 64/\mathrm{Re}\ (\mathrm{Re}<2300),\qquad 0.316\,\mathrm{Re}^{-0.25}\ (\mathrm{Re}<2\times10^{4}),\qquad 0.184\,\mathrm{Re}^{-0.2}\ \text{otherwise}~\citep{todreas2012}.
+\label{eq:darcy}
+\end{equation}
+
+\paragraph{Wall temperature.} The linear heat rate per rod and the heat flux at the clad surface are $q' = r_pPf(\zeta)/(N_rL_h)$ and $q''_w = q'/(2\pi r_{co})$, with $N_r = 18$. The clad surface temperature is the lower of single-phase convection (Dittus--Boelter~\citep{dittus1930}, with a laminar floor) and the Thom nucleate-boiling correlation~\citep{thom1965}:
+\begin{align}
+\mathrm{Nu} &= \max\!\left(0.023\,\mathrm{Re}_l^{0.8}\,\mathrm{Pr}_l^{0.4},\ 4.36\right),\qquad h_c = \mathrm{Nu}\,k_l/D_h,\qquad T_{\mathrm{sp}} = T_b + q''_w/h_c,
+\label{eq:db}\\
+T_{\mathrm{nb}} &= T_{\mathrm{sat}} + 22.65\,(q''_w/\SI{1}{\mega\watt\per\metre\squared})^{0.5}\,e^{-p/\SI{87}{bar}},\qquad
+T_w = \min(T_{\mathrm{sp}},\,T_{\mathrm{nb}}),
+\label{eq:thom}
+\end{align}
+where $\mathrm{Re}_l = GD_h/\mu_l$ and the liquid properties are those of the bulk liquid (saturated liquid once boiling).
+
+\paragraph{Conduction.} With constant conductivities, uniform heat generation in a solid fuel cylinder and all heat generated in the fuel, the temperature rises across the cladding, the gap and the fuel are
+\begin{equation}
+\Delta T_{\mathrm{clad}} = \frac{q'\ln(r_{co}/r_{ci})}{2\pi k_c},\qquad
+\Delta T_{\mathrm{gap}} = \frac{q'}{2\pi r_{fo} h_{\mathrm{gap}}},\qquad
+\Delta T_{\mathrm{fuel}} = \frac{q'}{4\pi k_f},
+\label{eq:conduction}
+\end{equation}
+with $k_f = \SI{30}{\watt\per\metre\per\kelvin}$, $k_c = \SI{20}{\watt\per\metre\per\kelvin}$, $r_{fo} = r_{ci} = \SI{6.0}{\milli\metre}$, $r_{co} = \SI{7.0}{\milli\metre}$ and a gap conductance $h_{\mathrm{gap}} = \SI{15000}{\watt\per\metre\squared\per\kelvin}$ in the base case. The fuel centreline temperature is $T_{\mathrm{cl}} = T_w + \Delta T_{\mathrm{clad}} + \Delta T_{\mathrm{gap}} + \Delta T_{\mathrm{fuel}}$.
+
+\paragraph{Critical heat flux.} The Biasi correlation~\citep{biasi1967} is evaluated at the local equilibrium quality (clamped to zero when subcooled), with $D$ in cm, $G$ in \si{\gram\per\centi\metre\squared\per\second} and $p$ in bar, the larger of the two branches being taken:
+\begin{align}
+q''_{\mathrm{CHF}} &= \max\!\left[\frac{1883}{D^{n}G^{1/6}}\Big(\frac{F(p)}{G^{1/6}}-x\Big),\ \frac{3780\,H(p)}{D^{n}G^{0.6}}(1-x)\right]\ \si{\watt\per\centi\metre\squared},\qquad n = \begin{cases}0.4, & D\ge \SI{1}{\centi\metre}\\ 0.6, & D<\SI{1}{\centi\metre}\end{cases}
+\label{eq:biasi}\\
+F(p) &= 0.7249 + 0.099\,p\,e^{-0.032p},\qquad H(p) = -1.159 + 0.149\,p\,e^{-0.019p} + \frac{8.99\,p}{10+p^{2}} .
+\nonumber
+\end{align}
+Bundle effects are represented only by a derating factor $F_d = 0.5$, and the margin
+\begin{equation}
+\mathrm{CHFR} = F_d\,\frac{q''_{\mathrm{CHF}}}{q''_w} \ \ge\ 1.35
+\label{eq:chfr}
+\end{equation}
+is required at every node.
+
+\paragraph{Limits and allowable power.} The fuel centreline is compared with \SI{650}{\celsius} and a stricter \SI{600}{\celsius}, both below the $\alpha\to\beta$ transformation of unalloyed uranium near \SI{668}{\celsius}~\citep{holden1958}. The inner clad (fuel--clad interface) is compared with \SI{550}{\celsius}. These limits are literature-range assumptions adopted for screening. A power scan from \SI{0.1}{\mega\watt} to \SI{0.4}{\mega\watt} in steps of \SI{0.025}{\mega\watt} (13 powers for each of 6 cases) gives $T_{\max}(P)$, and the allowable power is the first crossing of a limit $T_{\mathrm{lim}}$, by linear interpolation between scan points $P_a < P_b$:
+\begin{equation}
+P_{\mathrm{lim}} = P_a + \frac{T_{\mathrm{lim}} - T_{\max}(P_a)}{T_{\max}(P_b)-T_{\max}(P_a)}\,(P_b-P_a).
+\label{eq:allowable}
+\end{equation}
+
+\paragraph{Sensitivity cases.} Sensitivity cases cover $h_{\mathrm{gap}} = 10{,}000$ and \SI{5000}{\watt\per\metre\squared\per\kelvin}, a hot channel (power $\times1.2$ at unchanged flow), a chopped-cosine axial shape (peak/mean $\pi/2$), the cosine shape combined with the hot channel, and 100 axial nodes.
+
+\subsection{Status of inputs}
+\begin{table}[h]
+\centering\small
+\caption{Status of the inputs and outputs that most affect the conclusions.}
+\label{tab:status}
+\begin{tabular}{@{}p{0.55\textwidth}p{0.38\textwidth}@{}}
+\toprule
+Item & Status \\
+\midrule
+Monte Carlo transport, ENDF/B-VII.1, $S(\alpha,\beta)$ data & Established; this model not benchmarked \\
+Dittus--Boelter, Thom, Biasi, drift-flux correlations & Established; applied at or beyond their ranges \\
+3\% leakage; 10\% heat share to \DtwoO{}; Zr and graphite densities & Assumptions \\
+\DtwoO{} drainage as a reactivity-reduction feature & Hypothesis; static worth simulated only \\
+\SI{0.2}{\mega\watt}/channel, \SI{10}{\mega\pascal}, \SI{100}{\celsius} inlet, $x_{\mathrm{exit}}=0.07$ & Assumed operating point \\
+Gap conductance, conductivities, temperature limits, CHF derating & Assumed or literature values \\
+$\kinf$, $\Delta\rho$, temperature and CHF profiles & Simulation results under the above \\
+Design-history $k$ values (Section~\ref{sec:evolution}) & Results of superseded models; not comparable with each other \\
+\bottomrule
+\end{tabular}
+\end{table}

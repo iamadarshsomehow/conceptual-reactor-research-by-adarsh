@@ -1,0 +1,143 @@
+% =======================================================================================
+\section{Neutronics results}\label{sec:neutronics}
+% =======================================================================================
+\subsection{Convergence and reproducibility}
+In every hexagonal-model run the Shannon entropy reaches the $\pm2\sigma$ band of its active-cycle mean by batch 2 or 3 (Fig.~\ref{fig:entropy}), well before tallies start at batch 16. The entropy level falls slightly and systematically as \DtwoO{} is removed, consistent with a slight redistribution of fission density; in the baseline, 97.8\% of the active batches lie within $3\sigma$ of the active mean. The baseline configuration was executed three times, as the stand-alone baseline and as the 0\% case of the drain and of the LOCA series. The three runs agree to within $2\times10^{-14}$ in $\kinf$ and have identical entropy histories. The retained calculations are therefore exactly reproducible given the DAGMC file and the scripts. The generation-wise $k$ of the baseline (Fig.~\ref{fig:kgen}) shows no drift after batch 15. Its lag-1 autocorrelation (Eq.~\ref{eq:autocorr}) over the 45 active generations is $-0.02$, so there is no evidence of inter-generation correlation that would make the quoted standard deviations too small. The single-generation estimator alone gives a standard error of 0.00072, and the combined estimator reported throughout gives 0.00053.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/fig_v2_kgen.pdf}
+\caption{Generation-wise $\kinf$ of the hexagonal baseline, the running mean over active generations, and the combined estimate $\pm1\sigma$. The dashed line marks the start of active batches.}
+\label{fig:kgen}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_entropy_all.pdf}
+\caption{Shannon entropy of the fission source per batch, $8\times8\times8$ mesh, for every hexagonal-model run: (a) \DtwoO{} drain, (b) LOCA. The dotted line marks the start of active batches.}
+\label{fig:entropy}
+\end{figure}
+
+\subsection{Infinite-lattice multiplication factor}
+The reflected hexagonal cell gives $\kinf = \num{1.05892 \pm 0.00053}$, i.e.\ $\rho = \SI{5564}{\pcm}$, about $8.6\beta$. Under the assumed 3\% leakage, Eq.~\eqref{eq:leak} gives $\keff \approx \num{1.0272 \pm 0.0005}$. By Eq.~\eqref{eq:breakeven} the estimate stays above unity only while the true leakage is below \SI{5.6}{\percent}. This is a necessary condition at the cell level, not a proof of core criticality. Control-rod channels, structural material, fission products and burnup will all consume part of the \SI{5564}{\pcm}, and none is in the model.
+
+\subsection{Flux and power distribution}\label{sec:fluxmaps}
+Figure~\ref{fig:radial} shows the height-integrated flux and fission-power maps from the $20\times20\times20$ mesh tally of the box-model baseline, and Fig.~\ref{fig:xz} the same tally in the vertical plane. The total flux is depressed in the fuel bundle; in the outer graphite it is about 20\% higher than at the bundle centre (flux ratio 1.20). That is the expected pattern of a lattice in which neutrons are thermalised in the moderator and absorbed in the fuel. The mesh cells (\SI{1.27}{\centi\metre} by \SI{1.46}{\centi\metre} by \SI{2}{\centi\metre}) are about one rod diameter wide and partly filled by fuel, so the power map shows where fission occurs but cannot give rod-wise peaking factors; the highest cell in the $x$--$z$ plane is 1.40 times the mean of the fuel-bearing cells.
+
+Axially (Fig.~\ref{fig:xz}c), 18 of the 20 layers carry fission power. The layer power is nearly flat in the middle of the fuel and rises towards both ends, where the fuel is next to the \DtwoO{} and graphite end plates and sees a softer, stronger thermal flux. The statistical uncertainty of every layer is below 0.15\% of its value. The two end layers hold only \SI{1.5}{\centi\metre} of fuel each, so their layer power understates the linear power in the fuel; Section~\ref{sec:th035} corrects for this.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/fig_v2_radial_map.pdf}
+\caption{(a) Height-integrated total flux (relative to maximum) and (b) fission power per mesh cell (relative to the mean of fuel-bearing cells) for the box-model baseline. Solid line: hexagonal block; dotted circles: coolant boundary, outer edge of the \DtwoO{} annulus and outer edge of the He gap. Panel (b) is enlarged on the fuel bundle.}
+\label{fig:radial}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_xz_map.pdf}
+\caption{The same mesh tally in the vertical plane: (a) flux summed over $y$, relative to its maximum; (b) fission power summed over $y$, relative to the mean of fuel-bearing cells; (c) power per \SI{2}{\centi\metre} layer relative to the mean of the 18 layers with fuel, with $2\sigma$ error bars. Dotted lines mark the fuel ends at $z=0$ and \SI{35}{\centi\metre}.}
+\label{fig:xz}
+\end{figure}
+
+\subsection{Heavy-water drain and loss of coolant}\label{sec:drainres}
+Removing \DtwoO{} lowers reactivity monotonically (Table~\ref{tab:drain}, Fig.~\ref{fig:drain}). The incremental worth steepens from \SI{63}{\pcm} per percent drained over the first quarter to \SI{189}{\pcm} per percent over the last. Full drain gives $\kinf = \num{0.94371 \pm 0.00046}$ and $\Delta\rho = \SI{-11529 \pm 70}{\pcm}$ ($17.7\beta$), roughly twice the cell's excess reactivity. Linear interpolation (Eq.~\ref{eq:crossing}) places $\kinf = 1$ at about 65\% drained. With the assumed 3\% leakage, the screening $\keff$ falls below unity at about 37\% drained. The box model, with a different boundary and different material temperatures, reproduces the hexagonal-model worth to within 7--13\% at every level (Table~\ref{tab:drain}, Fig.~\ref{fig:locabox}b). The \DtwoO{} worth is therefore robust to these modelling choices.
+
+The worth comes from the \emph{heavy} water specifically. With the annulus filled with light water at \SI{1.0}{\gram\per\centi\metre\cubed} instead of \DtwoO{} (box model), $\kinf$ collapses to \num{0.46331 \pm 0.00062} ($\Delta\rho = \SI{-120385 \pm 292}{\pcm}$). In this geometry the annulus works because deuterium thermalises neutrons close to the fuel with almost no capture; hydrogen in the same location is a strong absorber. Filling the drained annulus of the box model with air instead of leaving it at zero density gives $\kinf = \num{0.94174 \pm 0.00082}$, close to the hexagonal full-drain value.
+
+\begin{table}[t]
+\centering\small
+\caption{$\kinf$ and reactivity change (relative to 0\%) versus the fraction removed. Hexagonal model unless stated; $\keff$ applies the assumed 3\% leakage. Uncertainties are $1\sigma$, statistical only. The box-model column is relative to its own baseline ($\kinf = \num{1.04764 \pm 0.00051}$).}
+\label{tab:drain}
+\setlength{\tabcolsep}{4.5pt}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}c ccc ccc c@{}}
+\toprule
+ & \multicolumn{3}{c}{\DtwoO{} drained} & \multicolumn{3}{c}{\DtwoO{} + \HtwoO{} drained (LOCA)} & Box model, \DtwoO{} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-8}
+$f$ (\%) & $\kinf$ & $\keff$ & $\Delta\rho$ (pcm) & $\kinf$ & $\keff$ & $\Delta\rho$ (pcm) & $\Delta\rho$ (pcm) \\
+\midrule
+0   & \num{1.05892 \pm 0.00053} & 1.0272 & --- & \num{1.05892 \pm 0.00053} & 1.0272 & --- & --- \\
+25  & \num{1.04163 \pm 0.00059} & 1.0104 & \num{-1568 \pm 72}  & \num{1.04575 \pm 0.00057} & 1.0144 & \num{-1190 \pm 71}  & \num{-1434 \pm 98} \\
+50  & \num{1.01895 \pm 0.00058} & 0.9884 & \num{-3705 \pm 73}  & \num{1.02267 \pm 0.00042} & 0.9920 & \num{-3347 \pm 62}  & \num{-3220 \pm 107} \\
+75  & \num{0.98778 \pm 0.00052} & 0.9581 & \num{-6802 \pm 71}  & \num{0.98591 \pm 0.00057} & 0.9563 & \num{-6993 \pm 75}  & \num{-6126 \pm 122} \\
+100 & \num{0.94371 \pm 0.00046} & 0.9154 & \num{-11529 \pm 70} & \num{0.92410 \pm 0.00054} & 0.8964 & \num{-13777 \pm 79} & \num{-10735 \pm 104} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_drain_loca.pdf}
+\caption{(a) $\kinf$ and (b) reactivity change versus fraction removed, for the \DtwoO{} drain (circles), the LOCA (squares) and the box-model drain (open triangles). The dashed line at $1/0.97$ is the level at which the 3\%-leakage screening estimate equals one. (c) Reactivity difference between the LOCA and drain cases at the same fraction removed, i.e.\ the contribution of removing the light-water coolant. Error bars are $1\sigma$; most are smaller than the markers.}
+\label{fig:drain}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_loca_box.pdf}
+\caption{(a) Reactivity effect of removing the light-water coolant, $\rho_{\mathrm{LOCA}}-\rho_{\mathrm{drain}}$, at each fraction removed: positive (blue) while most of the \DtwoO{} is present, negative (orange) once most of it is gone. (b) \DtwoO{} drain worth in the hexagonal model and in the box model, each relative to its own baseline. Error bars are $1\sigma$.}
+\label{fig:locabox}
+\end{figure}
+
+The LOCA series differs from the drain series only in that the coolant is removed as well. The difference between the two (Fig.~\ref{fig:locabox}a) therefore isolates the reactivity effect of removing the light water. That effect is \emph{positive} while most of the \DtwoO{} is present (\SI{+378 \pm 76}{\pcm} at 25\%, \SI{+357 \pm 68}{\pcm} at 50\%). It becomes negative once most of the \DtwoO{} is gone (\SI{-192 \pm 79}{\pcm} at 75\%, \SI{-2248 \pm 82}{\pcm} at 100\%). With its \DtwoO{} in place, the lattice is effectively over-moderated with respect to the light water, which then acts mainly as an absorber. Without the \DtwoO{}, the light water supplies moderation the lattice needs. Interpolating, the sign change lies near 66\% removal. This almost coincides with the point at which $\kinf$ itself falls to unity (65\%). Within this geometry, therefore, no \DtwoO{} inventory that keeps the lattice critical also makes the coolant effect non-positive.
+
+\subsection{Coolant-void reactivity: proposed cell versus RBMK-type cell}
+Table~\ref{tab:void} and Fig.~\ref{fig:void} give the full void responses. For the proposed cell, reactivity rises almost linearly with void fraction. The weighted fit of Eq.~\eqref{eq:slope} gives \SI{+22.8 \pm 0.6}{\pcm} per percent void (indicative: the points share one reference, so their errors are correlated). The total at full void is \SI{+2432 \pm 91}{\pcm}, about $3.7\beta$, and the increment exceeds $1\beta$ between 20\% and 40\% void. At 20\% void, three estimates exist from runs of different statistics: \SI{+362 \pm 80}{\pcm} from the sweep, \SI{+284 \pm 64}{\pcm} from the higher-statistics rerun, and \SI{+379 \pm 91}{\pcm} for the sweep against an earlier 20{,}000-neutron baseline whose statepoint was not retained ($\kinf = \num{1.04745 \pm 0.00069}$). All three agree within $1\sigma$.
+
+The RBMK-type cell behaves quite differently. Its $\Delta\rho$ scatters between \SI{-125}{\pcm} and \SI{+173}{\pcm} across 0--100\% void, with no trend. The fitted slope is \SI{-0.2 \pm 0.5}{\pcm} per percent, consistent with zero. The higher-statistics rerun at 20\% void gives \SI{+131 \pm 29}{\pcm}, a small effect resolved at $4.5\sigma$. The two cells therefore do not have comparable void effects once the full range is examined. At full void, the proposed natural-uranium cell gains about \SI{2557}{\pcm} more reactivity than the reference cell.
+
+\begin{table}[t]
+\centering\small
+\caption{$\kinf$ and void reactivity versus coolant void fraction (60/15 batches, 20{,}000 neutrons unless noted). Proposed cell: box model, $\Delta\rho$ relative to the 100/30-batch, 50{,}000-neutron box baseline ($\kinf = \num{1.04764 \pm 0.00051}$). RBMK-type cell: $\Delta\rho$ relative to its own 0\% case.}
+\label{tab:void}
+\begin{tabular}{@{}c cc cc@{}}
+\toprule
+ & \multicolumn{2}{c}{Proposed cell (U metal, \SI{10}{\mega\pascal})} & \multicolumn{2}{c}{RBMK-type cell (2~wt\% UO$_2$, \SI{7}{\mega\pascal})} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Void (\%) & $\kinf$ & $\Delta\rho$ (pcm) & $\kinf$ & $\Delta\rho$ (pcm) \\
+\midrule
+0   & \num{1.04764 \pm 0.00051}$^{b}$ & --- & \num{1.31174 \pm 0.00087} & --- \\
+20  & \num{1.05163 \pm 0.00072} & \num{+362 \pm 80} & \num{1.31472 \pm 0.00095} & \num{+173 \pm 75} \\
+40  & \num{1.05686 \pm 0.00108} & \num{+833 \pm 107} & \num{1.31119 \pm 0.00112} & \num{-32 \pm 82} \\
+60  & \num{1.06162 \pm 0.00082} & \num{+1257 \pm 86} & \num{1.31328 \pm 0.00112} & \num{+90 \pm 82} \\
+80  & \num{1.06755 \pm 0.00089} & \num{+1779 \pm 91} & \num{1.31198 \pm 0.00095} & \num{+14 \pm 75} \\
+100 & \num{1.07503 \pm 0.00091} & \num{+2432 \pm 91} & \num{1.30959 \pm 0.00097} & \num{-125 \pm 76} \\
+\midrule
+20, high statistics$^{c}$ & \num{1.05077 \pm 0.00048} & \num{+284 \pm 64} & \num{1.31326 \pm 0.00033} & \num{+131 \pm 29} \\
+Slope (pcm per \% void) & \multicolumn{2}{c}{\num{+22.8 \pm 0.6}} & \multicolumn{2}{c}{\num{-0.2 \pm 0.5}} \\
+\bottomrule
+\multicolumn{5}{@{}p{0.9\textwidth}@{}}{\footnotesize $^{b}$100/30 batches, 50{,}000 neutrons. $^{c}$Proposed: 100/30 batches, 50{,}000 neutrons; RBMK-type: 100/30 batches, 75{,}000 neutrons, relative to its own 75{,}000-neutron 0\% case ($\kinf = \num{1.31100 \pm 0.00038}$).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{../figures/fig_void.pdf}
+\caption{Reactivity change versus coolant void fraction for the proposed cell (box model) and the RBMK-type reference cell. Each is a single fresh-fuel cell without control rods; error bars are $1\sigma$, statistical. Open stars: higher-statistics reruns at 20\% void. The dotted line marks $\beta(^{235}\mathrm{U}) \approx \SI{650}{\pcm}$ for orientation.}
+\label{fig:void}
+\end{figure}
+
+The void result was obtained with the box model, whose boundary differs from the hexagonal lattice. Two observations indicate that the conclusion carries over to the hexagonal model. First, the box model reproduces the hexagonal model's \DtwoO{} worth to within about 10\%. Second, the hexagonal model shows an independent, comparable positive coolant effect, +378~pcm for removing 25\% of the coolant mass at 25\% \DtwoO{} loss (Fig.~\ref{fig:locabox}a). For comparison, the box model's 20\% void case removes 18\% of the coolant mass and gives +362~pcm.
+
+\subsection{Summary of the neutronics cases}
+Table~\ref{tab:nsummary} collects the headline reactivity quantities in units of pcm and of $\beta$.
+
+\begin{table}[h]
+\centering\small
+\caption{Headline reactivity quantities of the proposed cell ($1\sigma$, statistical; $\beta = \SI{650}{\pcm}$).}
+\label{tab:nsummary}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & pcm & in $\beta$ \\
+\midrule
+Excess reactivity of the reflected cell, $\rho$ & 5564 & 8.6 \\
+\DtwoO{} fully drained & \num{-11529 \pm 70} & $-17.7$ \\
+\DtwoO{} and coolant removed (LOCA, 100\%) & \num{-13777 \pm 79} & --- \\
+Coolant fully voided (box model) & \num{+2432 \pm 91} & 3.7 \\
+Coolant effect at 25\% \DtwoO{} loss & \num{+378 \pm 76} & --- \\
+Coolant effect at 100\% \DtwoO{} loss & \num{-2248 \pm 82} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}

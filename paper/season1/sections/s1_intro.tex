@@ -1,0 +1,34 @@
+% =======================================================================================
+\section{Introduction}\label{sec:intro}
+% =======================================================================================
+\subsection{Background}
+Reactors that burn natural uranium (\SI{0.72}{\percent} $^{235}$U by mass) remove the need for enrichment, which is costly and strategically sensitive, but they leave little excess reactivity to spend on parasitic capture. Heavy water is the moderator of choice for such cores: its absorption cross-section is very small and it underpins the CANDU and Indian PHWR fleets~\citep{iaea_trs407}. Its drawbacks are cost and the large inventory a heavy-water-moderated core requires. Graphite is cheap and moderates adequately, and graphite-moderated, water-cooled pressure-tube reactors such as the RBMK were built at scale, but those cores used enriched fuel and suffered from a positive coolant-void reactivity effect that contributed decisively to the Chernobyl accident~\citep{insag7}.
+
+A natural-uranium core needs a moderator in which a thermalising neutron is very unlikely to be captured. Graphite slows neutrons in more collisions than heavy water and captures more of them on the way, so a purely graphite-moderated natural-uranium lattice has only a small margin above criticality; heavy water gives a large margin but at high cost per unit of moderation. A lattice that combines the two, with the heavy water close to the fuel and the graphite filling the rest of the space, is an obvious design to examine. Whether such a lattice can reach criticality on natural uranium with a \emph{limited} \DtwoO{} inventory, and what that combination does to the reactivity effects that matter for safety, are quantitative questions that a Monte Carlo lattice model can answer to first order.
+
+\subsection{Questions addressed}
+This work tests a narrow, quantitative question. If a limited amount of \DtwoO{} is placed close to the fuel inside a graphite-moderated pressure-tube lattice, can that lattice reach $\kinf > 1$ on natural-uranium metal? If so, what are the first-order consequences for
+\begin{enumerate}[label=(\roman*)]
+\item the reactivity worth of the \DtwoO{} itself, which might serve as a second reactivity-reduction mechanism;
+\item the coolant-void reactivity, in comparison with a simplified RBMK-type cell computed with the same code, data and workflow; and
+\item thermal margins (fuel temperature and critical heat flux) at a plausible channel power?
+\end{enumerate}
+
+\subsection{What this Season~1 report contains}
+The project was carried out in one continuous phase between September and December 2026, which we call Season~1. It produced a sequence of CAD models and OpenMC runs, a final cell design and its neutronics and thermal-hydraulic analysis, two shorter drafts of a paper, and a public repository. This report is the complete record of that phase. Compared with the earlier drafts it adds:
+\begin{itemize}
+\item the \textbf{design evolution} (Section~\ref{sec:evolution}): all 18 earlier design versions, their geometry read back from their DAGMC meshes, their inputs and every retained statepoint, and the change of method from bare-module runs to a reflected cell with an assumed leakage;
+\item the \textbf{full equation set} of the neutronics post-processing and of the thermal-hydraulic model (Section~\ref{sec:methods});
+\item every \textbf{neutronics case} with its convergence record, axial as well as radial flux and power maps, and the atom densities used by OpenMC (Sections~\ref{sec:concept} and~\ref{sec:neutronics});
+\item the \textbf{thermal model in three versions} (the original \SI{0.40}{\metre} heated length, the \SI{0.35}{\metre} fuel length of the CAD model, and \SI{0.35}{\metre} with a correction of the partly filled end layers of the power tally), with node-by-node temperature chains, flow and pressure-drop components and power scans (Section~\ref{sec:thermal});
+\item the \textbf{development record}: the first OpenMC test model, an exploratory run with an energy-spectrum tally, and an attempt to set up a three-dimensional CFD model (Appendix~\ref{app:devrecord});
+\item a \textbf{roadmap for Season~2} that maps each limitation to planned work (Section~\ref{sec:season2}); and
+\item a \textbf{data and audit record}: an inventory of all 54 retained statepoints, checksums, regression tests and a numeric audit of this text (Appendices~\ref{app:runs} and~\ref{app:repro}).
+\end{itemize}
+No transport calculation was rerun for this report. Every neutronics number comes from the statepoints that the original runs wrote. The only calculations repeated were the plain-Python thermal model (for the fuel-length correction) and geometric post-processing of the DAGMC meshes.
+
+\subsection{Approach and scope}
+The contribution is an end-to-end, transparent screening of the concept, with four elements: a CAD-derived Monte Carlo lattice model; \DtwoO{}-drain, loss-of-coolant and void studies; a comparison with a simplified RBMK-type cell computed with the same code, data and workflow; and a one-dimensional thermal-hydraulic envelope driven by the neutronics power shape. Every number has been re-extracted from the retained OpenMC statepoints. This (a) resolved the run-setting provenance, (b) showed the runs to be reproducible, and (c) brought out the full 0--100\% void responses of both cells, which change the safety interpretation materially. The study does not claim a validated design, a full-core calculation or a safety case. Throughout, we separate established methods, design assumptions and simulation results (Table~\ref{tab:status}).
+
+\subsection{Structure of the report}
+Section~\ref{sec:concept} describes the concept and the final unit cell, including its geometry measured on the DAGMC mesh and its materials. Section~\ref{sec:evolution} traces how that cell was reached. Section~\ref{sec:methods} gives the methods and equations, Section~\ref{sec:neutronics} the neutronics results and Section~\ref{sec:thermal} the thermal-hydraulic results. Section~\ref{sec:discussion} discusses what the results support, Section~\ref{sec:limits} lists the limitations and known biases, Section~\ref{sec:conclusions} concludes and Section~\ref{sec:season2} sets out the Season~2 programme. The appendices hold the nomenclature, the software and run inventory, the compositions, the full design-history data, the development record, the figures produced by the original run scripts and the reproducibility record.

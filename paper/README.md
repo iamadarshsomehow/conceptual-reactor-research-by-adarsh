@@ -4,8 +4,9 @@
 |---|---|
 | `main.tex` / `main.pdf` | **v1** of the paper (15 pages). Frozen; not edited after release. |
 | `main_v2_draft.tex` / `main_v2_draft.pdf` | **v2 intermediate draft** (19 pages): v1 plus the additions listed below. Not a separate paper. |
-| `references.bib` | bibliography (shared) |
-| `extracted_metrics.json` | every number quoted in either version (v2 additions are under the key `v2`) |
+| `season1/season1.tex` / `season1/season1.pdf` | **Season 1 report** (60 pages): the complete record of Season 1. Sections in `season1/sections/`, generated tables in `season1/tables/`, figures in `season1/figures/`, own bibliography `season1/references.bib`. |
+| `references.bib` | bibliography of v1 and the v2 draft |
+| `extracted_metrics.json` | every number quoted in any version (v2 additions under `v2`, thermal reruns under `v3`, Season 1 additions under `season1`) |
 | `volumes.json` | per-material cell volumes computed from the DAGMC meshes |
 | `exports/` | CSV tables generated from the JSON (also copied to `neutronics/results/tables/`) |
 | `figures/`, `scripts/` | figures and the scripts that make them |
@@ -28,7 +29,7 @@ Rebuild everything with `make` from this folder (see `Makefile`; set `PY=` / `MO
 | `make pdf` / `make pdf-v1` | `pdflatex` + `bibtex` | |
 
 The scripts take the data folder from `DATA_ROOT` (the Makefile sets it to `../data/raw`).
-The audit matches 577 numbers in v1 and 815 in the v2 draft. The few unmatched tokens are isotope labels,
+The audit matches 578 numbers in v1 and 816 in the v2 draft. The few unmatched tokens are isotope labels,
 literature constants (Thom 22.65/87, U alpha-beta 668 C, graphite density range), software versions and 2.25e6 histories.
 
 `scripts/sensitivity_runs.py` was prepared but **not executed**. It defines the material-density, hot-D2O and
@@ -68,6 +69,30 @@ audit and checks them against the committed files; GitHub Actions runs it on eve
    boundary, fuel 20 g/cm3, graphite 294 K), not the hexagonal model.
 5. **New limitations flagged:** Zr at 4.0 g/cm3 (solid ~6.5), graphite at 2.0 g/cm3 (nuclear grade ~1.6-1.85),
    coolant Reynolds number 2.4e3-8.2e3 (Dittus-Boelter range is >1e4).
+
+## Season 1 report
+
+`make season1` runs `extract_metrics.py`, `make_tables_season1.py` (tables in `season1/tables/`),
+`make_figures_season1.py` (figures `fig_s1_*` in `season1/figures/`), the numeric audit of `season1/season1.tex`
+(including the generated tables) and pdflatex/bibtex. The report reuses some v2 figures from `figures/`.
+
+What the report adds to the v2 draft, all from retained files:
+
+1. **Design evolution**: the 18 earlier design versions (`data/raw/development/`), with their inputs, 21 statepoints,
+   geometry measured on their DAGMC meshes (`scripts/development_geometry.py` -> `season1/data/`, needs pymoab and
+   the `.h5m` meshes, which are not committed; `make devgeom`) and flux shapes.
+2. **Full equation set** of the statistics, geometry and thermal model.
+3. Every drain/LOCA entropy history, the x-z flux and power maps, and the atom densities used by OpenMC.
+4. **Thermal model in three versions** (0.40 m, 0.35 m, 0.35 m with the end-layer correction): node-level detail,
+   temperature chain, pressure-drop components, power scans and allowable power.
+5. **Development record**: the first test model, the exploratory run of the final geometry (spectrum, reaction
+   rates) and the OpenFOAM attempt; the original run-script figures; the run inventory of all 54 statepoints.
+6. Limitations, conclusions and the **Season 2 programme**.
+
+The audit matches 1371 numbers in the Season 1 report. The unmatched tokens are those of v1/v2 plus the constants of
+the Biasi correlation and the ISO number of STEP (`tests/test_paper.py`). The Season 1 report credits Md Sifath as
+co-author for the STEP CAD geometry and includes a declaration of AI assistance; remove or edit it if the venue
+does not want one.
 
 ## Before submission (author action)
 

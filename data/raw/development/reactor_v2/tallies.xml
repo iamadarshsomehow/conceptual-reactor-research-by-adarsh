@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<tallies>
+  <mesh id="1">
+    <dimension>10 10 20</dimension>
+    <lower_left>-17.5 -20.207260131835938 0.0</lower_left>
+    <upper_right>17.5 20.207260131835938 60.0</upper_right>
+  </mesh>
+  <filter id="1" type="mesh">
+    <bins>1</bins>
+  </filter>
+  <tally id="1" name="flux">
+    <filters>1</filters>
+    <scores>flux</scores>
+  </tally>
+</tallies>

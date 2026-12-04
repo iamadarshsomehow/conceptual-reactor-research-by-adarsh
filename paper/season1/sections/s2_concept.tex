@@ -1,0 +1,118 @@
+% =======================================================================================
+\section{Reactor concept and the final unit cell}\label{sec:concept}
+% =======================================================================================
+\subsection{Plant concept}
+The layout follows the RBMK: vertical pressure tubes pass through a graphite moderator, and light water boils inside them. The differences are that (a) the fuel is metallic natural uranium rather than enriched UO$_2$; (b) the graphite is formed into hexagonal blocks; (c) each block carries a \DtwoO{} annulus, separated from the coolant by an inner pressure tube and from the graphite by an outer pressure tube and a gas gap; and (d) Y-shaped control rods are intended to sit between blocks (not modelled here). A separate \DtwoO{} circuit would reject the heat deposited in the annulus to the feedwater through a heat exchanger. That circuit (Fig.~\ref{fig:plant}) was not sized or analysed; the only quantity carried into the analysis is an assumed 10\% share of channel heat passing to the \DtwoO{}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{../figures/plant_schematic.png}
+\caption{Conceptual plant arrangement: a separate \DtwoO{} circuit and a light-water steam circuit coupled through a heat exchanger. Author's drawing; illustrative only, the plant was not sized or analysed in this study.}
+\label{fig:plant}
+\end{figure}
+
+The \DtwoO{} annulus is the distinctive feature. It puts the best moderator where it does the most good, in the first few centimetres around the fuel, where fast neutrons leaving the bundle begin to slow down. The graphite, which is cheap, provides the bulk of the moderation further out. The intention is to reach criticality on natural uranium with much less \DtwoO{} than a heavy-water-moderated core, and to use the \DtwoO{} inventory as a reactivity lever: if it is drained, the lattice should become subcritical.
+
+\subsection{The unit cell}
+Each channel contains 18 fuel rods arranged around a central carrier rod (Fig.~\ref{fig:cell}). The CAD geometry (design iteration \texttt{somuv4}, the last of the versions described in Section~\ref{sec:evolution}) is a regular hexagonal prism, \SI{25.37}{\centi\metre} across flats and \SI{29.30}{\centi\metre} across corners (ratio $1.1547 = 2/\sqrt{3}$), of height \SI{40.0}{\centi\metre}. Its cross-section is \SI{557.6}{\centi\metre\squared} and its volume \SI{22.30}{\litre}. Principal parameters are listed in Table~\ref{tab:params}.
+
+Measured directly on the faceted DAGMC geometry, the 18 fuel rods sit in two rings (6 rods at a pitch-circle radius of \SI{1.4}{\centi\metre} and 12 at \SI{2.7}{\centi\metre}). They are \SI{35.0}{\centi\metre} long, and above and below them the cell is closed by \SI{2.5}{\centi\metre} plates of \DtwoO{} and graphite. Radially, the coolant region extends to \SI{3.41}{\centi\metre}, the inner pressure tube to \SI{3.71}{\centi\metre}, the \DtwoO{} annulus to \SI{7.70}{\centi\metre}, the outer pressure tube to \SI{8.00}{\centi\metre} and the helium gap to \SI{9.00}{\centi\metre}, beyond which the graphite fills the hexagon. The faceted clad outer radius is \SI{6.8}{\milli\metre}. The DAGMC model has 47 volumes bounded by 326,872 triangular facets.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}[b]{0.62\textwidth}\centering
+\includegraphics[width=\textwidth]{../figures/cell_schematic.png}\caption{}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.30\textwidth}\centering
+\includegraphics[width=\textwidth]{../figures/cell_cad.png}\caption{}\end{subfigure}
+\caption{The hexagonal unit cell. (a) Material schematic of the block and the 18-rod bundle (author's drawing; illustrative, not to scale). (b) CAD model of one cell (transparent view), from which the DAGMC geometry was generated. Geometry prepared by M.~Sifath from the first author's drawings.}
+\label{fig:cell}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Principal geometric and operating parameters. ``Assumed'' marks a design or modelling assumption, not a measured or validated value.}
+\label{tab:params}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Value & Basis \\
+\midrule
+Fuel & Metallic natural U, 0.73 at.\% $^{235}$U, \SI{19.05}{\gram\per\centi\metre\cubed} & Design choice \\
+Rods per channel & 18 fuel rods + 1 carrier rod & CAD \\
+Fuel radius / clad outer radius & \SI{6.0}{\milli\metre} / \SI{6.8}{\milli\metre} in the DAGMC model (\SI{7.0}{\milli\metre} in the thermal model) & CAD / assumed \\
+Fuel length; end plates & \SI{35.0}{\centi\metre}; \SI{2.5}{\centi\metre} \DtwoO{} + graphite at each end & DAGMC facets \\
+Cell (hexagonal prism) & \SI{25.37}{\centi\metre} flats, \SI{29.30}{\centi\metre} corners, \SI{40.0}{\centi\metre} high & DAGMC bounding box \\
+Coolant flow area; hydraulic diameter & \SI{8.906e-4}{\metre\squared}; \SI{3.544}{\milli\metre} & CAD-derived \\
+Heated perimeter (18 rods) & \SI{0.7917}{\metre} & CAD-derived \\
+Heated length in the thermal model & \SI{0.40}{\metre} in the original runs; \SI{0.35}{\metre} (the fuel length) in Sect.~\ref{sec:th035} & Assumed; corrected \\
+Coolant pressure; inlet temperature & \SI{10}{\mega\pascal}; \SI{100}{\celsius} & Assumed \\
+Channel power & \SI{0.2}{\mega\watt} (scanned \SIrange{0.1}{0.4}{\mega\watt}) & Assumed \\
+Exit equilibrium quality (sets mass flow) & 0.07 & Design choice \\
+Heat share to \DtwoO{} & 10\% & Assumed \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\subsection{Geometry measured on the DAGMC mesh}
+The material volumes were obtained by applying the divergence theorem to the surface facets of each DAGMC volume (Section~\ref{sec:geomethods}). They are listed in Table~\ref{tab:volumes} and compared with the RBMK-type reference cell in Fig.~\ref{fig:volumes}. They sum to the prism volume exactly, and the faceted fuel volume is within 1\% of that of ideal cylinders. Figure~\ref{fig:sections} shows horizontal and vertical sections of both cells, reconstructed from the facets in the same way as for the earlier design versions in Section~\ref{sec:evolution}. Graphite fills more than half of the proposed cell and the \DtwoO{} about a quarter; the fuel occupies \SI{3.17}{\percent}. Per unit fuel volume the proposed cell carries 17.6 volumes of graphite, 8.40 of \DtwoO{} and 0.441 of light water; the RBMK-type cell carries 25.9 of graphite and 1.14 of light water.
+
+\begin{table}[t]
+\centering\small
+\caption{Material volumes per cell from the DAGMC facets (\texttt{cell\_volumes.py}). Fractions are of the cell volume.}
+\label{tab:volumes}
+\begin{tabular}{@{}lrr lrr@{}}
+\toprule
+\multicolumn{3}{c}{Proposed cell (\SI{22304.2}{\centi\metre\cubed})} & \multicolumn{3}{c}{RBMK-type cell (\SI{37500.0}{\centi\metre\cubed})} \\
+\cmidrule(r){1-3}\cmidrule(l){4-6}
+Material & cm$^3$ & \% & Material & cm$^3$ & \% \\
+\midrule
+Graphite & 12466.5 & 55.9 & Graphite & 31375.8 & 83.7 \\
+\DtwoO{} (annulus 5006.7, end plates 931.3) & 5938.0 & 26.6 & --- & --- & --- \\
+He gap & 1869.2 & 8.4 & He gap & 2474.9 & 6.6 \\
+Pressure tubes (Zr) & 752.7 & 3.4 & Pressure tube (Zr) & 633.3 & 1.7 \\
+Fuel (U metal) & 706.6 & 3.2 & Fuel (UO$_2$) & 1211.3 & 3.2 \\
+Light-water coolant & 311.7 & 1.4 & Light-water coolant & 1379.2 & 3.7 \\
+Cladding (Zr) & 208.6 & 0.9 & Cladding (Zr) & 357.6 & 1.0 \\
+Carrier rod & 50.8 & 0.2 & Carrier rod & 67.9 & 0.2 \\
+\midrule
+\multicolumn{3}{@{}l}{Volume ratios to fuel: graphite 17.6, \DtwoO{} 8.40, \HtwoO{} 0.441} & \multicolumn{3}{l@{}}{graphite 25.9, \HtwoO{} 1.14} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_sections_final.pdf}
+\caption{Sections of the two DAGMC geometries, reconstructed from their facets: (a) the proposed cell at mid-height and (b) in the $x$--$z$ plane through the axis; (c) and (d) the same for the RBMK-type reference cell. The vertical section of the proposed cell shows the \DtwoO{} and graphite end plates above and below the fuel; the plane in (b) and (d) passes between fuel rods.}
+\label{fig:sections}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_volumes.pdf}
+\caption{(a) Share of the cell volume taken by each material in the proposed cell and the RBMK-type cell (logarithmic scale). (b) Moderator and coolant volumes per unit fuel volume. The proposed cell has less light water per unit fuel than the RBMK-type cell, and adds \DtwoO{}.}
+\label{fig:volumes}
+\end{figure}
+
+\subsection{Materials}
+Table~\ref{tab:materials} lists the nominal materials of the final (hexagonal) model as read from the retained \texttt{model.xml} files, and Appendix~\ref{app:comp} gives the atom densities of every nuclide as OpenMC used them (from the \texttt{summary.h5} files). The fuel is uranium metal at \SI{19.05}{\gram\per\centi\metre\cubed}, which gives \num{4.8197e-2} atoms per barn-centimetre, of which \num{3.5184e-4} are $^{235}$U. The cladding and pressure tubes are natural zirconium at a reduced density, and the graphite and carrier rod are carbon at \SI{2.0}{\gram\per\centi\metre\cubed}; the consequences of these choices are discussed in Section~\ref{sec:limits}.
+
+\begin{table}[t]
+\centering\small
+\caption{Nominal material definitions of the hexagonal-prism model used for the baseline, \DtwoO{}-drain and LOCA runs (read from the retained \texttt{model.xml} files).}
+\label{tab:materials}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Region & Material & Density (\si{\gram\per\centi\metre\cubed}) & $T$ (K) \\
+\midrule
+Fuel & U metal, 0.0073/0.9927 $^{235}$U/$^{238}$U (atom) & 19.05 & 900 \\
+Cladding, pressure tubes & Natural Zr (E110 approximated as pure Zr) & 4.0$^{a}$ & 600 \\
+Graphite block, carrier rod & C with graphite $S(\alpha,\beta)$ & 2.0$^{a}$ & 700 \\
+\DtwoO{} annulus & D$_2$O with $S(\alpha,\beta)$ & 1.1 & 294 \\
+Coolant & Saturated liquid H$_2$O at \SI{10}{\mega\pascal} (CoolProp~\citep{bell2014}) & 0.6884 & 584.1 \\
+Gaps & He & \num{1.6e-4} & 900 \\
+\bottomrule
+\multicolumn{4}{@{}p{0.92\textwidth}@{}}{\footnotesize $^{a}$Solid zirconium is about \SI{6.5}{\gram\per\centi\metre\cubed}, and nuclear graphites lie typically near \SIrange{1.6}{1.85}{\gram\per\centi\metre\cubed}~\citep{lamarsh2001} (the RBMK-type reference cell below uses 1.65). The effect of these choices on $\kinf$ was not quantified (Section~\ref{sec:limits}).}
+\end{tabular}
+\end{table}

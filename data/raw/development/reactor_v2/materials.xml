@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials>
+  <material id="1" name="air" temperature="900.0">
+    <density value="0.00016" units="g/cm3"/>
+    <nuclide name="He4" ao="1.0"/>
+  </material>
+  <material id="2" name="clad" temperature="600.0">
+    <density value="6.5" units="g/cm3"/>
+    <nuclide name="Zr90" ao="0.509355"/>
+    <nuclide name="Zr91" ao="0.111078"/>
+    <nuclide name="Zr92" ao="0.16978500000000002"/>
+    <nuclide name="Zr94" ao="0.17206200000000002"/>
+    <nuclide name="Zr96" ao="0.02772"/>
+    <nuclide name="Nb93" ao="0.01"/>
+  </material>
+  <material id="3" name="pressure" temperature="600.0">
+    <density value="6.5" units="g/cm3"/>
+    <nuclide name="Zr90" ao="0.5016375"/>
+    <nuclide name="Zr91" ao="0.10939499999999999"/>
+    <nuclide name="Zr92" ao="0.16721250000000001"/>
+    <nuclide name="Zr94" ao="0.169455"/>
+    <nuclide name="Zr96" ao="0.0273"/>
+    <nuclide name="Nb93" ao="0.025"/>
+  </material>
+  <material id="4" name="Part" temperature="600.0">
+    <density value="6.5" units="g/cm3"/>
+    <nuclide name="Zr90" ao="0.509355"/>
+    <nuclide name="Zr91" ao="0.111078"/>
+    <nuclide name="Zr92" ao="0.16978500000000002"/>
+    <nuclide name="Zr94" ao="0.17206200000000002"/>
+    <nuclide name="Zr96" ao="0.02772"/>
+    <nuclide name="Nb93" ao="0.01"/>
+  </material>
+  <material id="5" name="d20" temperature="600.0">
+    <density value="0.86" units="g/cm3"/>
+    <nuclide name="H2" ao="2.0"/>
+    <nuclide name="O16" ao="1.0"/>
+  </material>
+  <material id="6" name="h20" temperature="600.0">
+    <density value="0.74" units="g/cm3"/>
+    <nuclide name="H1" ao="2.0"/>
+    <nuclide name="O16" ao="1.0"/>
+  </material>
+  <material id="7" name="graphite" temperature="600.0">
+    <density value="1.7" units="g/cm3"/>
+    <nuclide name="C0" ao="1.0"/>
+  </material>
+  <material id="8" name="fuel" depletable="true" temperature="1200.0">
+    <density value="10.5" units="g/cm3"/>
+    <nuclide name="O16" ao="2.0"/>
+    <nuclide name="U235" ao="0.0073"/>
+    <nuclide name="U238" ao="0.9927"/>
+  </material>
+</materials>

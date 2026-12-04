@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<materials>
+  <material id="1" name="Natural Uranium" depletable="true">
+    <density value="19.1" units="g/cm3"/>
+    <nuclide name="U235" ao="0.0072"/>
+    <nuclide name="U238" ao="0.9928"/>
+  </material>
+
+  <material id="2" name="Graphite">
+    <density value="1.7" units="g/cm3"/>
+    <nuclide name="C0" ao="1.0"/>
+  </material>
+</materials>

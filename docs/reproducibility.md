@@ -86,7 +86,7 @@ The original runs used a 0.40 m heated length; the fuel in the CAD model is 0.35
 
 ## Tests
 
-`python -m pytest tests` (packages: `requirements/ci.txt`, no OpenMC needed) checks the data manifests, that the thermal model reproduces the committed thermal outputs, that `extract_metrics.py` regenerates `paper/extracted_metrics.json`, and that every result number in both paper versions is traced. GitHub Actions runs the same checks on every push (`.github/workflows/check.yml`).
+`python -m pytest tests` (packages: `requirements/ci.txt`, no OpenMC needed) checks the data manifests, that the thermal model reproduces the committed thermal outputs, that `extract_metrics.py` regenerates `paper/extracted_metrics.json`, and that every result number in the paper versions (v1, v2 draft, Season 1 report) is traced, and that the generated Season 1 tables are current. GitHub Actions runs the same checks on every push (`.github/workflows/check.yml`).
 
 ## Runtime
 
@@ -99,3 +99,5 @@ New runs of the workflows write their statepoints, `summary.h5`, `tallies.out`, 
 ## Rebuilding the paper
 
 `make` in `paper/` regenerates `extracted_metrics.json`, the figures, the numeric audit and the PDF from `data/raw/` without running OpenMC. See `paper/README.md`.
+
+`make season1` in `paper/` does the same for the Season 1 report (`paper/season1/season1.pdf`): metrics, the generated tables, the `fig_s1_*` figures, the audit and the PDF. The geometry of the earlier design versions (`paper/season1/data/development_geometry.json`, `development_sections.npz`) is committed. It was computed from their DAGMC meshes, which are not in the repository (about 1 GB). To recompute it, regenerate the meshes from the STEP files in `development/versions/` and run `make devgeom` with pymoab available.

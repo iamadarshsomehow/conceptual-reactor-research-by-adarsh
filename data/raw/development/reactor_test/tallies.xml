@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<tallies>
+  <mesh id="1">
+    <type>regular</type>
+    <dimension>30 30 40</dimension>
+    <lower_left>0 0 0</lower_left>
+    <upper_right>150 150 200</upper_right>
+  </mesh>
+
+  <filter id="1" type="mesh">
+    <bins>1</bins>
+  </filter>
+
+  <tally id="1">
+    <filters>1</filters>
+    <scores>flux</scores>
+  </tally>
+
+  <tally id="2">
+    <filters>1</filters>
+    <scores>fission</scores>
+  </tally>
+</tallies>

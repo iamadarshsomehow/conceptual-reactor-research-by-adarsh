@@ -1,0 +1,1474 @@
+{
+ "materials": [
+  "outside",
+  "fuel",
+  "clad",
+  "h20",
+  "pressure",
+  "air",
+  "d20",
+  "graphite",
+  "carrier",
+  "ref",
+  "part",
+  "other"
+ ],
+ "versions": {
+  "test": {
+   "n_volumes": 2,
+   "n_surfaces": 6,
+   "n_triangles": 5118,
+   "bbox_lo_cm": [
+    -499.9950073815046,
+    -499.9987518438181,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    500.0,
+    499.9987518438183,
+    200.0
+   ],
+   "bbox_cm": [
+    999.9950073815046,
+    999.9975036876365,
+    200.0
+   ],
+   "materials": {
+    "Natural Uranium": {
+     "volume_cm3": 14136539.397950754,
+     "n_volumes": 1
+    },
+    "Graphite": {
+     "volume_cm3": 142941001.98326644,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 157077541.38121718,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_test",
+   "mesh_bytes": 321032,
+   "xy_extent_cm": [
+    -519.9949075291347,
+    519.9999001476301,
+    -519.9987019175709,
+    519.998701917571
+   ],
+   "xy_plane_cm": 100.0137,
+   "xz_extent_cm": [
+    -519.9949075291347,
+    519.9999001476301,
+    -4.0,
+    204.0
+   ],
+   "xz_plane_cm": 0.011300000000085264
+  },
+  "v1": {
+   "n_volumes": 154,
+   "n_surfaces": 482,
+   "n_triangles": 1133928,
+   "bbox_lo_cm": [
+    -45.880008697509766,
+    -65.3768310546875,
+    -10.0
+   ],
+   "bbox_hi_cm": [
+    45.880149841308594,
+    26.606149673461914,
+    70.0
+   ],
+   "bbox_cm": [
+    91.76015853881836,
+    91.98298072814941,
+    80.0
+   ],
+   "materials": {
+    "fuel": {
+     "volume_cm3": 3633.865168977088,
+     "n_volumes": 54
+    },
+    "clad": {
+     "volume_cm3": 1072.773281496326,
+     "n_volumes": 54
+    },
+    "air": {
+     "volume_cm3": 188915.26224936816,
+     "n_volumes": 13
+    },
+    "pressure": {
+     "volume_cm3": 6242.947410560572,
+     "n_volumes": 12
+    },
+    "reflector": {
+     "volume_cm3": 214029.070422575,
+     "n_volumes": 3
+    },
+    "carrier": {
+     "volume_cm3": 203.57435364928773,
+     "n_volumes": 3
+    },
+    "h20": {
+     "volume_cm3": 4137.536515387141,
+     "n_volumes": 3
+    },
+    "d20": {
+     "volume_cm3": 15268.076851554564,
+     "n_volumes": 9
+    },
+    "graphite": {
+     "volume_cm3": 95535.53778381232,
+     "n_volumes": 3
+    }
+   },
+   "total_assigned_cm3": 529038.6440373803,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v1",
+   "mesh_bytes": 63652572,
+   "xy_extent_cm": [
+    -47.71521186828613,
+    47.71535301208496,
+    -67.21649066925049,
+    28.445809288024904
+   ],
+   "xy_plane_cm": 30.0137,
+   "xz_extent_cm": [
+    -47.71521186828613,
+    47.71535301208496,
+    -11.6,
+    71.6
+   ],
+   "xz_plane_cm": -19.374040690612794
+  },
+  "v2": {
+   "n_volumes": 47,
+   "n_surfaces": 152,
+   "n_triangles": 360902,
+   "bbox_lo_cm": [
+    -17.5,
+    -20.207260131835938,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    17.5,
+    20.207260131835938,
+    60.0
+   ],
+   "bbox_cm": [
+    35.0,
+    40.414520263671875,
+    60.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 1379.1785574282521,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 357.5910727410758,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 1211.2886205371865,
+     "n_volumes": 18
+    },
+    "pressure": {
+     "volume_cm3": 2533.369582373611,
+     "n_volumes": 4
+    },
+    "Part": {
+     "volume_cm3": 67.85811875900932,
+     "n_volumes": 1
+    },
+    "air": {
+     "volume_cm3": 5967.568474386943,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 9047.749225043895,
+     "n_volumes": 3
+    },
+    "graphite": {
+     "volume_cm3": 43088.265764013246,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 63652.86941528322,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v2",
+   "mesh_bytes": 20278716,
+   "xy_extent_cm": [
+    -18.2,
+    18.2,
+    -21.015550537109377,
+    21.015550537109377
+   ],
+   "xy_plane_cm": 30.0137,
+   "xz_extent_cm": [
+    -18.2,
+    18.2,
+    -1.2,
+    61.2
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v3": {
+   "n_volumes": 45,
+   "n_surfaces": 141,
+   "n_triangles": 331868,
+   "bbox_lo_cm": [
+    -20.0,
+    -23.094009399414062,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    20.0,
+    23.094009399414062,
+    40.0
+   ],
+   "bbox_cm": [
+    40.0,
+    46.188018798828125,
+    40.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 919.4523716188346,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 238.39404849405057,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 807.5257470247909,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 4396.706458050777,
+     "n_volumes": 2
+    },
+    "carrier": {
+     "volume_cm3": 45.23874583933954,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 1982.514203182986,
+     "n_volumes": 3
+    },
+    "graphite": {
+     "volume_cm3": 18706.195309956136,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 28329.60482970027,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 55425.63171386719,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v3",
+   "mesh_bytes": 18650156,
+   "xy_extent_cm": [
+    -20.8,
+    20.8,
+    -24.017769775390626,
+    24.017769775390626
+   ],
+   "xy_plane_cm": 20.0137,
+   "xz_extent_cm": [
+    -20.8,
+    20.8,
+    -0.8,
+    40.8
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v5": {
+   "n_volumes": 43,
+   "n_surfaces": 134,
+   "n_triangles": 316784,
+   "bbox_lo_cm": [
+    -20.0,
+    -23.094009399414062,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    20.0,
+    23.094009399414062,
+    40.0
+   ],
+   "bbox_cm": [
+    40.0,
+    46.188018798828125,
+    40.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 919.4523748852057,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 238.39404849405057,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 807.525747024791,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 3141.5799142057162,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 45.23874583933954,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 1427.5339712378072,
+     "n_volumes": 2
+    },
+    "graphite": {
+     "volume_cm3": 34188.55335808474,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 14657.353554095538,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 55425.63171386719,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v5",
+   "mesh_bytes": 17803724,
+   "xy_extent_cm": [
+    -20.8,
+    20.8,
+    -24.017769775390626,
+    24.017769775390626
+   ],
+   "xy_plane_cm": 20.0137,
+   "xz_extent_cm": [
+    -20.8,
+    20.8,
+    -0.8,
+    40.8
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v6": {
+   "n_volumes": 43,
+   "n_surfaces": 134,
+   "n_triangles": 316784,
+   "bbox_lo_cm": [
+    -20.0,
+    -23.094009399414062,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    20.0,
+    23.094009399414062,
+    40.0
+   ],
+   "bbox_cm": [
+    40.0,
+    46.188018798828125,
+    40.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 356.2550134210714,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 238.39405766265108,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 807.5257525517883,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 3141.5799142057162,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 58.10665560347552,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 34188.55335808474,
+     "n_volumes": 1
+    },
+    "Part": {
+     "volume_cm3": 268.33364062986476,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 893.4654221739102,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 15473.417899533972,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 55425.63171386719,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v6",
+   "mesh_bytes": 17803724,
+   "xy_extent_cm": [
+    -20.8,
+    20.8,
+    -24.017769775390626,
+    24.017769775390626
+   ],
+   "xy_plane_cm": 20.0137,
+   "xz_extent_cm": [
+    -20.8,
+    20.8,
+    -0.8,
+    40.8
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v7": {
+   "n_volumes": 43,
+   "n_surfaces": 134,
+   "n_triangles": 316784,
+   "bbox_lo_cm": [
+    -15.0,
+    -17.320510864257812,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    15.0,
+    17.320510864257812,
+    40.0
+   ],
+   "bbox_cm": [
+    30.0,
+    34.641021728515625,
+    40.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 356.2550134210714,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 238.39405766265108,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 807.5257525517883,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1965.372107750101,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 58.10665560347552,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 22478.210197204604,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 808.9366813579841,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 4464.116801294026,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 31176.9172668457,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v7",
+   "mesh_bytes": 17803724,
+   "xy_extent_cm": [
+    -15.6,
+    15.6,
+    -18.013331298828124,
+    18.013331298828124
+   ],
+   "xy_plane_cm": 20.0137,
+   "xz_extent_cm": [
+    -15.6,
+    15.6,
+    -0.8,
+    40.8
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v8": {
+   "n_volumes": 46,
+   "n_surfaces": 156,
+   "n_triangles": 316852,
+   "bbox_lo_cm": [
+    -35.0,
+    -40.414520263671875,
+    -20.0
+   ],
+   "bbox_hi_cm": [
+    35.0,
+    40.414520263671875,
+    55.0
+   ],
+   "bbox_cm": [
+    70.0,
+    80.82904052734375,
+    75.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481973,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 2182.832347697218,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "ref": {
+     "volume_cm3": 290984.544467926,
+     "n_volumes": 3
+    },
+    "graphite": {
+     "volume_cm3": 15327.50084771014,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 846.7590228623434,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 7644.964095886175,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 318264.347076416,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v8",
+   "mesh_bytes": 17814348,
+   "xy_extent_cm": [
+    -36.4,
+    36.4,
+    -42.03110107421875,
+    42.03110107421875
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -36.4,
+    36.4,
+    -21.5,
+    56.5
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v8.5": {
+   "n_volumes": 41,
+   "n_surfaces": 123,
+   "n_triangles": 306704,
+   "bbox_lo_cm": [
+    -9.425971031188965,
+    -9.425992965698242,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    9.425999641418457,
+    9.425992965698242,
+    35.0
+   ],
+   "bbox_cm": [
+    18.851970672607422,
+    18.851985931396484,
+    35.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 846.759022862344,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 7644.964095886175,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 9769.469413082632,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v8_5",
+   "mesh_bytes": 17236668,
+   "xy_extent_cm": [
+    -9.803010444641114,
+    9.803039054870606,
+    -9.803032684326173,
+    9.803032684326173
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -9.803010444641114,
+    9.803039054870606,
+    -0.7000000000000001,
+    35.7
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v9": {
+   "n_volumes": 43,
+   "n_surfaces": 134,
+   "n_triangles": 316784,
+   "bbox_lo_cm": [
+    -15.0,
+    -17.320510864257812,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    15.0,
+    17.320510864257812,
+    35.0
+   ],
+   "bbox_cm": [
+    30.0,
+    34.641021728515625,
+    35.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1825.2577403109085,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 18764.865316445448,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 739.4867197264505,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 4672.446537673067,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 27279.802608489987,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v9",
+   "mesh_bytes": 17803724,
+   "xy_extent_cm": [
+    -15.6,
+    15.6,
+    -18.013331298828124,
+    18.013331298828124
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -15.6,
+    15.6,
+    -0.7000000000000001,
+    35.7
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v10": {
+   "n_volumes": 43,
+   "n_surfaces": 134,
+   "n_triangles": 316784,
+   "bbox_lo_cm": [
+    -11.821249961853027,
+    -13.649999618530273,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    11.821249961853027,
+    13.649999618530273,
+    35.0
+   ],
+   "bbox_cm": [
+    23.642499923706055,
+    27.299999237060547,
+    35.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 8036.427961892397,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977225,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 5006.710636116582,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 16942.806034333706,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v10",
+   "mesh_bytes": 17803724,
+   "xy_extent_cm": [
+    -12.294099960327149,
+    12.294099960327149,
+    -14.195999603271485,
+    14.195999603271485
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -12.294099960327149,
+    12.294099960327149,
+    -0.7000000000000001,
+    35.7
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v10-2": {
+   "n_volumes": 45,
+   "n_surfaces": 148,
+   "n_triangles": 316816,
+   "bbox_lo_cm": [
+    -11.821249961853027,
+    -13.649999618530273,
+    -3.0
+   ],
+   "bbox_hi_cm": [
+    11.821249961853027,
+    13.649999618530273,
+    38.0
+   ],
+   "bbox_cm": [
+    23.642499923706055,
+    27.299999237060547,
+    41.0
+   ],
+   "materials": {
+    "pressure": {
+     "volume_cm3": 752.6813373977225,
+     "n_volumes": 2
+    },
+    "clad": {
+     "volume_cm3": 208.5948004548197,
+     "n_volumes": 18
+    },
+    "ref": {
+     "volume_cm3": 2904.481034457208,
+     "n_volumes": 2
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "h20": {
+     "volume_cm3": 311.72313674343724,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 5006.7106361165825,
+     "n_volumes": 1
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928926,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 8036.4279618923965,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 19847.287068790913,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v10_v2",
+   "mesh_bytes": 17810364,
+   "xy_extent_cm": [
+    -12.294099960327149,
+    12.294099960327149,
+    -14.195999603271485,
+    14.195999603271485
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -12.294099960327149,
+    12.294099960327149,
+    -3.8200000000000003,
+    38.82
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v10+": {
+   "n_volumes": 45,
+   "n_surfaces": 148,
+   "n_triangles": 316816,
+   "bbox_lo_cm": [
+    -12.254260063171387,
+    -14.149999618530273,
+    -4.0
+   ],
+   "bbox_hi_cm": [
+    12.254260063171387,
+    14.149999618530273,
+    39.0
+   ],
+   "bbox_cm": [
+    24.508520126342773,
+    28.299999237060547,
+    43.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "ref": {
+     "volume_cm3": 4161.546605261902,
+     "n_volumes": 2
+    },
+    "graphite": {
+     "volume_cm3": 9300.38832557951,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977225,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 5006.710636116582,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 22368.31300328272,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "v10plus",
+   "mesh_bytes": 17810364,
+   "xy_extent_cm": [
+    -12.744430465698242,
+    12.744430465698242,
+    -14.715999603271484,
+    14.715999603271484
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -12.744430465698242,
+    12.744430465698242,
+    -4.86,
+    39.86
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v10-3": {
+   "n_volumes": 47,
+   "n_surfaces": 152,
+   "n_triangles": 326872,
+   "bbox_lo_cm": [
+    -12.687270164489746,
+    -14.649999618530273,
+    -2.5
+   ],
+   "bbox_hi_cm": [
+    12.687270164489746,
+    14.649999618530273,
+    37.5
+   ],
+   "bbox_cm": [
+    25.374540328979492,
+    29.299999237060547,
+    40.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 5938.031902688271,
+     "n_volumes": 3
+    },
+    "graphite": {
+     "volume_cm3": 12466.521029382839,
+     "n_volumes": 3
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977234,
+     "n_volumes": 2
+    }
+   },
+   "total_assigned_cm3": 22304.220368395836,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v10_v3",
+   "mesh_bytes": 18374620,
+   "xy_extent_cm": [
+    -13.194760971069336,
+    13.194760971069336,
+    -15.235999603271484,
+    15.235999603271484
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -13.194760971069336,
+    13.194760971069336,
+    -3.3,
+    38.3
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v10-m": {
+   "n_volumes": 45,
+   "n_surfaces": 148,
+   "n_triangles": 316816,
+   "bbox_lo_cm": [
+    -11.388230323791504,
+    -13.149999618530273,
+    -4.0
+   ],
+   "bbox_hi_cm": [
+    11.388230323791504,
+    13.149999618530273,
+    39.0
+   ],
+   "bbox_cm": [
+    22.776460647583008,
+    26.299999237060547,
+    43.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "ref": {
+     "volume_cm3": 3594.125385926239,
+     "n_volumes": 2
+    },
+    "graphite": {
+     "volume_cm3": 6817.920490985973,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977225,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 5006.710636116582,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 19318.423949353517,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v10_somum",
+   "mesh_bytes": 17810364,
+   "xy_extent_cm": [
+    -11.843759536743164,
+    11.843759536743164,
+    -13.675999603271485,
+    13.675999603271485
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -11.843759536743164,
+    11.843759536743164,
+    -4.86,
+    39.86
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "x": {
+   "n_volumes": 45,
+   "n_surfaces": 148,
+   "n_triangles": 316816,
+   "bbox_lo_cm": [
+    -13.120280265808105,
+    -15.149999618530273,
+    -4.0
+   ],
+   "bbox_hi_cm": [
+    13.120280265808105,
+    15.149999618530273,
+    39.0
+   ],
+   "bbox_cm": [
+    26.24056053161621,
+    30.299999237060547,
+    43.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "ref": {
+     "volume_cm3": 4770.533784528074,
+     "n_volumes": 2
+    },
+    "graphite": {
+     "volume_cm3": 11964.707234869014,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977225,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 5006.710636116582,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 25641.619091838398,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "somux",
+   "mesh_bytes": 17810364,
+   "xy_extent_cm": [
+    -13.64509147644043,
+    13.64509147644043,
+    -15.755999603271484,
+    15.755999603271484
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -13.64509147644043,
+    13.64509147644043,
+    -4.86,
+    39.86
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v11": {
+   "n_volumes": 45,
+   "n_surfaces": 148,
+   "n_triangles": 316816,
+   "bbox_lo_cm": [
+    -11.821249961853027,
+    -13.649999618530273,
+    -4.0
+   ],
+   "bbox_hi_cm": [
+    11.821249961853027,
+    13.649999618530273,
+    39.0
+   ],
+   "bbox_cm": [
+    23.642499923706055,
+    27.299999237060547,
+    43.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "ref": {
+     "volume_cm3": 3872.6413792762733,
+     "n_volumes": 2
+    },
+    "graphite": {
+     "volume_cm3": 8036.427961892399,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977225,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 5006.710636116582,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 20815.447413609978,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v11",
+   "mesh_bytes": 17810364,
+   "xy_extent_cm": [
+    -12.294099960327149,
+    12.294099960327149,
+    -14.195999603271485,
+    14.195999603271485
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -12.294099960327149,
+    12.294099960327149,
+    -4.86,
+    39.86
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "v12": {
+   "n_volumes": 43,
+   "n_surfaces": 134,
+   "n_triangles": 316784,
+   "bbox_lo_cm": [
+    -26.658979415893555,
+    -30.783140182495117,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    26.658979415893555,
+    30.783140182495117,
+    35.0
+   ],
+   "bbox_cm": [
+    53.31795883178711,
+    61.566280364990234,
+    35.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1825.2577403109083,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 77653.00825853429,
+     "n_volumes": 1
+    },
+    "pressure": {
+     "volume_cm3": 739.4867197264505,
+     "n_volumes": 2
+    },
+    "d20": {
+     "volume_cm3": 4672.446537673067,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 86167.94555057884,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "reactor_v12",
+   "mesh_bytes": 17803724,
+   "xy_extent_cm": [
+    -27.725338592529297,
+    27.725338592529297,
+    -32.01446578979492,
+    32.01446578979492
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -27.725338592529297,
+    27.725338592529297,
+    -0.7000000000000001,
+    35.7
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "final": {
+   "n_volumes": 47,
+   "n_surfaces": 152,
+   "n_triangles": 326872,
+   "bbox_lo_cm": [
+    -12.687270164489746,
+    -14.649999618530273,
+    -2.5
+   ],
+   "bbox_hi_cm": [
+    12.687270164489746,
+    14.649999618530273,
+    37.5
+   ],
+   "bbox_cm": [
+    25.374540328979492,
+    29.299999237060547,
+    40.0
+   ],
+   "materials": {
+    "h20": {
+     "volume_cm3": 311.7231367434373,
+     "n_volumes": 1
+    },
+    "clad": {
+     "volume_cm3": 208.59480045481976,
+     "n_volumes": 18
+    },
+    "fuel": {
+     "volume_cm3": 706.5850334828147,
+     "n_volumes": 18
+    },
+    "air": {
+     "volume_cm3": 1869.2398045928908,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 50.84332365304107,
+     "n_volumes": 1
+    },
+    "d20": {
+     "volume_cm3": 5938.031902688271,
+     "n_volumes": 3
+    },
+    "graphite": {
+     "volume_cm3": 12466.521029382839,
+     "n_volumes": 3
+    },
+    "pressure": {
+     "volume_cm3": 752.6813373977234,
+     "n_volumes": 2
+    }
+   },
+   "total_assigned_cm3": 22304.220368395836,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "somuv4",
+   "mesh_bytes": 18374620,
+   "xy_extent_cm": [
+    -13.194760971069336,
+    13.194760971069336,
+    -15.235999603271484,
+    15.235999603271484
+   ],
+   "xy_plane_cm": 17.5137,
+   "xz_extent_cm": [
+    -13.194760971069336,
+    13.194760971069336,
+    -3.3,
+    38.3
+   ],
+   "xz_plane_cm": 0.0113
+  },
+  "rbmk": {
+   "n_volumes": 41,
+   "n_surfaces": 126,
+   "n_triangles": 301692,
+   "bbox_lo_cm": [
+    -12.5,
+    -12.5,
+    0.0
+   ],
+   "bbox_hi_cm": [
+    12.5,
+    12.5,
+    60.0
+   ],
+   "bbox_cm": [
+    25.0,
+    25.0,
+    60.0
+   ],
+   "materials": {
+    "fuel": {
+     "volume_cm3": 1211.2886205371865,
+     "n_volumes": 18
+    },
+    "clad": {
+     "volume_cm3": 357.5910727410758,
+     "n_volumes": 18
+    },
+    "press": {
+     "volume_cm3": 633.3424321516733,
+     "n_volumes": 1
+    },
+    "carrier": {
+     "volume_cm3": 67.85811875900932,
+     "n_volumes": 1
+    },
+    "graphite": {
+     "volume_cm3": 31375.80477384293,
+     "n_volumes": 1
+    },
+    "h20": {
+     "volume_cm3": 1379.1785623278095,
+     "n_volumes": 1
+    },
+    "air": {
+     "volume_cm3": 2474.936419640312,
+     "n_volumes": 1
+    }
+   },
+   "total_assigned_cm3": 37500.0,
+   "untagged_volumes": 0,
+   "negative_volumes": 0,
+   "folder": "rbmkagain",
+   "mesh_bytes": 16956700,
+   "xy_extent_cm": [
+    -13.0,
+    13.0,
+    -13.0,
+    13.0
+   ],
+   "xy_plane_cm": 30.0137,
+   "xz_extent_cm": [
+    -13.0,
+    13.0,
+    -1.2,
+    61.2
+   ],
+   "xz_plane_cm": 0.0113
+  }
+ }
+}
