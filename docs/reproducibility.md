@@ -42,15 +42,15 @@ pip install CAD_to_OpenMC==1.0.1
 
 The repository shares the CAD geometry as STEP files. The final design STEP is `development/versions/somuv4/somuv4.step`; the RBMK-type comparison STEP is `development/versions/rbmkagain/benchmark.step`. Earlier versions and other STEP exports are preserved under `development/versions/` and `development/geometry/`.
 
-STL2 is used as the meshing tool, then the material-tagged mesh is converted to DAGMC `.h5m` through the standard CAD_to_OpenMC workflow. OpenMC consumes those `.h5m` files. The generated `somuv4.h5m` and comparison `benchmark.h5m` files are not committed. The assembly was created with `CAD_to_OpenMC.assembly` and `Assembly(["somuv4.step"])`, but the original material-assignment and conversion setup commands were not fully preserved. As a result, this repository does not provide a complete line-by-line recipe for rebuilding the exact DAGMC geometry. The design model expects the following DAGMC material tags to match the OpenMC material names exactly:
+STL2 is used as the meshing tool, then the material-tagged mesh is converted to DAGMC `.h5m` through the standard CAD_to_OpenMC workflow. OpenMC consumes those `.h5m` files. The generated `somuv4.h5m` and comparison `benchmark.h5m` meshes used for all retained runs are committed in `data/raw/somuv4/` and `data/raw/rbmkagain/`. The assembly was created with `CAD_to_OpenMC.assembly` and `Assembly(["somuv4.step"])`, but the original material-assignment and conversion setup commands were not fully preserved. As a result, this repository does not provide a complete line-by-line recipe for rebuilding the exact DAGMC geometry from STEP; use the committed meshes. The design model expects the following DAGMC material tags to match the OpenMC material names exactly:
 
 `air`, `carrier`, `clad`, `d20`, `fuel`, `graphite`, `h20`, `pressure`
 
-The historical RBMK comparison script is archived at `development/versions/rbmkagain/rbmkv2.py`. It uses a hard-coded local geometry path and is not wired into the current workflows. The separate `normalized_void.py` script is not included, so the RBMK comparison is not reproducible end to end from this repository.
+The historical RBMK comparison script is archived at `development/versions/rbmkagain/rbmkv2.py`. It uses a hard-coded local geometry path and is not wired into the current workflows. The separate `normalized_void.py` script is not included. The RBMK run outputs (full 0-100% void sweep and the high-statistics 0%/20% cases) are retained in `data/raw/rbmkagain/`, and `paper/scripts/extract_metrics.py` reads them directly.
 
 The thermal-hydraulics input power map is `thermal_hydraulics/data/power_map.csv`. The ENDF/B-VII.1 library requires `cross_sections.xml` plus the referenced HDF5 data files. The reported library has 444 files under `neutron/`. No checksum or fingerprint for that library is recorded in the files included here.
 
-The neutronics scripts accept the design geometry path through `SOMUV4_H5M`. The default local path is `private/somuv4.h5m`, which is ignored by Git. Set `SOMUV4_H5M` to your generated `.h5m` file if it is stored elsewhere.
+The neutronics scripts accept the design geometry path through `SOMUV4_H5M`. The default path is the committed mesh `data/raw/somuv4/somuv4.h5m`. Set `SOMUV4_H5M` to use a different `.h5m` file.
 
 ## Neutronics workflows
 
@@ -64,7 +64,9 @@ Run commands from the repository root:
 | Rebuild drain/LOCA reports from saved CSVs | `python neutronics/workflows/drain_runs.py plot` | No transport run | Tables and figures from existing CSV files |
 | Void-effect chart | `python development/versions/somuv4/make_void_chart.py` | No transport run | `void_effect_chart.png` |
 
-The two sweep workflows support `--quick` for short test runs. `sweep_all.py --quick` uses 60 batches, 15 inactive, and 20,000 particles per batch. `drain_runs.py --quick` uses the same settings. No fixed random seed is set in these scripts.
+The two sweep workflows support `--quick` for short test runs. `sweep_all.py --quick` uses 60 batches, 15 inactive, and 20,000 particles per batch. `drain_runs.py --quick` uses the same settings. No random seed is set explicitly in these scripts, so OpenMC's default seed (1) applies; every retained statepoint records seed 1.
+
+The retained runs in `data/raw/` record their own settings. The hexagonal drain/LOCA statepoints (`statepoint.60.h5`) and the box baseline used 60 batches, 15 inactive, 50,000 particles per batch; the void sweeps used 60/15/20,000; the high-statistics `statepoint.100.h5` files used 100/30/50,000 (75,000 for the RBMK-type cell). Each run folder keeps its `model.xml`.
 
 The archived RBMK model is `development/versions/rbmkagain/rbmkv2.py`. It currently evaluates only 0% and 20% void and contains a hard-coded local geometry path. The `normalized_void.py` post-processing script is not included. The repository therefore does not contain a complete RBMK sweep and result-regeneration workflow.
 
@@ -86,4 +88,8 @@ The approximate full-workflow runtime reported for a Ryzen 7 7735HS system with 
 
 ## Regenerated outputs
 
-OpenMC statepoints, `summary.h5`, `tallies.out`, XML runtime files, VTK files, and case/run folders are generated by the workflows and are not committed. Compact result tables, selected plots, the final STEP models, and the version history are included in the repository.
+New runs of the workflows write their statepoints, `summary.h5`, `tallies.out`, XML runtime files, VTK files and case/run folders locally; these are not committed by default. The outputs of the retained runs used in the paper are committed under `data/raw/` (statepoints, `summary.h5`, `model.xml`, `.h5m` meshes, thermal case outputs, with `MANIFEST.sha256`; VTK and `tallies.out` omitted). Compact result tables, selected plots, the final STEP models, and the version history are also included.
+
+## Rebuilding the paper
+
+`make` in `paper/` regenerates `extracted_metrics.json`, the figures, the numeric audit and the PDF from `data/raw/` without running OpenMC. See `paper/README.md`.

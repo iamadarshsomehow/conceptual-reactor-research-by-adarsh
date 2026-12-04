@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='utf-8'?>
+<model>
+  <materials>
+    <material id="49" name="air" temperature="900">
+      <density value="0.00016" units="g/cm3"/>
+      <nuclide name="He4" ao="1.0"/>
+    </material>
+    <material id="50" name="carrier" temperature="294">
+      <density value="2.0" units="g/cm3"/>
+      <nuclide name="C0" ao="1.0"/>
+      <sab name="c_Graphite"/>
+    </material>
+    <material id="51" name="clad" temperature="600">
+      <density value="4.0" units="g/cm3"/>
+      <nuclide name="Zr90" ao="0.5145"/>
+      <nuclide name="Zr91" ao="0.1122"/>
+      <nuclide name="Zr92" ao="0.1715"/>
+      <nuclide name="Zr94" ao="0.1738"/>
+      <nuclide name="Zr96" ao="0.028"/>
+    </material>
+    <material id="52" name="d20" temperature="294">
+      <density value="0.8250000000000001" units="g/cm3"/>
+      <nuclide name="H2" ao="2.0"/>
+      <nuclide name="O16" ao="1.0"/>
+      <sab name="c_D_in_D2O"/>
+    </material>
+    <material id="53" name="fuel" depletable="true" temperature="900">
+      <density value="20.0" units="g/cm3"/>
+      <nuclide name="U235" ao="0.0073"/>
+      <nuclide name="U238" ao="0.9927"/>
+    </material>
+    <material id="54" name="graphite" temperature="294">
+      <density value="2.0" units="g/cm3"/>
+      <nuclide name="C0" ao="1.0"/>
+      <sab name="c_Graphite"/>
+    </material>
+    <material id="55" name="h20" temperature="584.147146966515">
+      <density value="0.6884236923220292" units="g/cm3"/>
+      <nuclide name="H1" ao="2.0"/>
+      <nuclide name="O16" ao="1.0"/>
+      <sab name="c_H_in_H2O"/>
+    </material>
+    <material id="56" name="pressure" temperature="600">
+      <density value="4.0" units="g/cm3"/>
+      <nuclide name="Zr90" ao="0.5145"/>
+      <nuclide name="Zr91" ao="0.1122"/>
+      <nuclide name="Zr92" ao="0.1715"/>
+      <nuclide name="Zr94" ao="0.1738"/>
+      <nuclide name="Zr96" ao="0.028"/>
+    </material>
+  </materials>
+  <geometry>
+    <cell id="99999" fill="13" region="37 -38 39 -40 41 -42" universe="14"/>
+    <dagmc_universe id="13" auto_geom_ids="true" filename="/root/somuv4/somuv4.h5m"/>
+    <surface id="37" type="x-plane" boundary="reflective" coeffs="-12.687270164489746"/>
+    <surface id="38" type="x-plane" boundary="reflective" coeffs="12.687270164489746"/>
+    <surface id="39" type="y-plane" boundary="reflective" coeffs="-14.649999618530273"/>
+    <surface id="40" type="y-plane" boundary="reflective" coeffs="14.649999618530273"/>
+    <surface id="41" type="z-plane" boundary="reflective" coeffs="-2.5"/>
+    <surface id="42" type="z-plane" boundary="reflective" coeffs="37.5"/>
+  </geometry>
+  <settings>
+    <run_mode>eigenvalue</run_mode>
+    <particles>20000</particles>
+    <batches>60</batches>
+    <inactive>15</inactive>
+    <source type="independent" strength="1.0" particle="neutron">
+      <space type="point">
+        <parameters>0.0 0.0 17.5</parameters>
+      </space>
+      <angle type="isotropic"/>
+      <energy type="discrete">
+        <parameters>2000000.0 1.0</parameters>
+      </energy>
+    </source>
+    <entropy_mesh>8</entropy_mesh>
+    <mesh id="8">
+      <dimension>8 8 8</dimension>
+      <lower_left>-12.687270164489746 -14.649999618530273 -2.5</lower_left>
+      <upper_right>12.687270164489746 14.649999618530273 37.5</upper_right>
+    </mesh>
+    <temperature_method>interpolation</temperature_method>
+  </settings>
+  </model>

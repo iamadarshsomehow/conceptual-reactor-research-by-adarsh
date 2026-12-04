@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<model>
+  <materials>
+    <material id="22" name="air" temperature="900">
+      <density value="0.00016" units="g/cm3"/>
+      <nuclide name="He4" ao="1.0"/>
+    </material>
+    <material id="23" name="carrier" temperature="600">
+      <density value="6.5" units="g/cm3"/>
+      <nuclide name="Zr90" wo="0.5019905633414083"/>
+      <nuclide name="Zr91" wo="0.11069078578569776"/>
+      <nuclide name="Zr92" wo="0.1710532044899188"/>
+      <nuclide name="Zr94" wo="0.1771219329891998"/>
+      <nuclide name="Zr96" wo="0.029143513393775446"/>
+      <nuclide name="Nb93" wo="0.01"/>
+    </material>
+    <material id="24" name="clad" temperature="600">
+      <density value="6.5" units="g/cm3"/>
+      <nuclide name="Zr90" wo="0.5019905633414083"/>
+      <nuclide name="Zr91" wo="0.11069078578569776"/>
+      <nuclide name="Zr92" wo="0.1710532044899188"/>
+      <nuclide name="Zr94" wo="0.1771219329891998"/>
+      <nuclide name="Zr96" wo="0.029143513393775446"/>
+      <nuclide name="Nb93" wo="0.01"/>
+    </material>
+    <material id="25" name="press" temperature="600">
+      <density value="6.5" units="g/cm3"/>
+      <nuclide name="Zr90" wo="0.49438464571502333"/>
+      <nuclide name="Zr91" wo="0.10901365266773264"/>
+      <nuclide name="Zr92" wo="0.16846148927037455"/>
+      <nuclide name="Zr94" wo="0.17443826733784829"/>
+      <nuclide name="Zr96" wo="0.028701945009021273"/>
+      <nuclide name="Nb93" wo="0.025"/>
+    </material>
+    <material id="26" name="fuel" depletable="true" temperature="900">
+      <density value="10.5" units="g/cm3"/>
+      <nuclide name="U234" ao="0.00018100268000368497"/>
+      <nuclide name="U235" ao="0.020250596249671998"/>
+      <nuclide name="U238" ao="0.9794756436128154"/>
+      <nuclide name="U236" ao="9.275745750894252e-05"/>
+      <nuclide name="O16" ao="2.0"/>
+    </material>
+    <material id="27" name="graphite" temperature="700">
+      <density value="1.65" units="g/cm3"/>
+      <nuclide name="C0" ao="1.0"/>
+      <sab name="c_Graphite"/>
+    </material>
+    <material id="28" name="h20" temperature="558.9788109268003">
+      <density value="0.31780463894619776" units="g/cm3"/>
+      <nuclide name="H1" ao="2.0"/>
+      <nuclide name="O16" ao="1.0"/>
+      <sab name="c_H_in_H2O"/>
+    </material>
+  </materials>
+  <geometry>
+    <cell id="99999" fill="7" region="19 -20 21 -22 23 -24" universe="8"/>
+    <dagmc_universe id="7" auto_geom_ids="true" filename="/root/rbmkagain/benchmark.h5m"/>
+    <surface id="19" type="x-plane" boundary="reflective" coeffs="-12.5"/>
+    <surface id="20" type="x-plane" boundary="reflective" coeffs="12.5"/>
+    <surface id="21" type="y-plane" boundary="reflective" coeffs="-12.5"/>
+    <surface id="22" type="y-plane" boundary="reflective" coeffs="12.5"/>
+    <surface id="23" type="z-plane" boundary="reflective" coeffs="0.0"/>
+    <surface id="24" type="z-plane" boundary="reflective" coeffs="60.0"/>
+  </geometry>
+  <settings>
+    <run_mode>eigenvalue</run_mode>
+    <particles>20000</particles>
+    <batches>60</batches>
+    <inactive>15</inactive>
+    <source type="independent" strength="1.0" particle="neutron">
+      <space type="fission">
+        <parameters>-4.0 -4.0 0.0 4.0 4.0 60.0</parameters>
+      </space>
+      <angle type="isotropic"/>
+      <energy type="discrete">
+        <parameters>2000000.0 1.0</parameters>
+      </energy>
+    </source>
+    <entropy_mesh>4</entropy_mesh>
+    <mesh id="4">
+      <dimension>8 8 8</dimension>
+      <lower_left>-12.5 -12.5 0.0</lower_left>
+      <upper_right>12.5 12.5 60.0</upper_right>
+    </mesh>
+    <temperature_method>interpolation</temperature_method>
+    <source_rejection_fraction>0.01</source_rejection_fraction>
+  </settings>
+  </model>

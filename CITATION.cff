@@ -8,3 +8,13 @@ authors:
 license: MIT
 date-released: 2026-11-18
 abstract: "Exploratory computational neutronics and thermal-hydraulics workflows for a conceptual natural-uranium reactor study."
+references:
+  - type: article
+    title: "A natural-uranium, graphite-heavy-water dual-moderator pressure-tube lattice: Monte Carlo screening of criticality, moderator-drain worth and coolant-void reactivity, with a one-dimensional thermal-hydraulic envelope"
+    authors:
+      - family-names: Hazra
+        given-names: Adarsh
+      - family-names: Sifath
+        given-names: Md
+    status: preprint
+    notes: "Manuscript in paper/ (main.pdf, v1; main_v2_draft.pdf, intermediate v2 draft)."

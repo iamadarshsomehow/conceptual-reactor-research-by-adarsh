@@ -10,4 +10,4 @@ The final thermal-hydraulics workflow is represented by `thermal_hydraulics/src/
 
 ## Coupling boundary
 
-The workflows are coupled through an axial power distribution. This repository preserves compact power-profile CSV data but does not publish raw OpenMC statepoints or geometry.
+The workflows are coupled through an axial power distribution. This repository preserves compact power-profile CSV data, and the retained OpenMC statepoints and DAGMC geometry are in `data/raw/`.

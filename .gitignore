@@ -33,3 +33,24 @@ id_rsa
 !development/geometry/*.step
 !development/geometry/*.stp
 
+
+# Retained run data used by the paper (statepoints, DAGMC/STEP geometry, model XML,
+# thermal case outputs). Everything under data/raw is tracked; see data/raw/README.md.
+!data/raw/**
+!data/raw/**/*.h5
+!data/raw/**/*.h5m
+!data/raw/**/*.step
+!data/raw/**/model.xml
+!data/raw/**/*.out
+data/raw/**/__pycache__/
+
+# LaTeX build products in paper/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc
+paper/*.synctex.gz
+paper/*.fls
+paper/*.fdb_latexmk

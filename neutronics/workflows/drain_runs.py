@@ -61,7 +61,7 @@ BASELINE_NOTE = ("k-eff = k-inf \u00d7 (1 \u2212 0.03) = k-inf \u00d7 0.97. This
 
 # ======================= MATERIAL SETTINGS (match your current model) =======================
 H5M = os.environ.get(
-    "SOMUV4_H5M", str(Path(__file__).resolve().parents[2] / "private" / "somuv4.h5m")
+    "SOMUV4_H5M", str(Path(__file__).resolve().parents[2] / "data" / "raw" / "somuv4" / "somuv4.h5m")
 )
 PRESSURE_MPA = 10.0
 

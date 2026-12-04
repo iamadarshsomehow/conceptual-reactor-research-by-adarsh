@@ -20,10 +20,16 @@ The work began with paper sketches and STEP CAD geometry. The geometry was conve
 
 - A reflected single-block neutronics model gave `k-infinity = 1.05892 ± 0.00053`. Applying the project's assumed 3% leakage correction gives an estimated `k-effective ≈ 1.027`. This is the project's screening estimate, not a full-core calculation or a calculated leakage result.
 - In the modeled heavy-water drain cases, `k-infinity` decreased to `0.94371 ± 0.00046` at full drain. This indicates a reactivity reduction in the model; it does not demonstrate a practical passive shutdown system.
-- At 20% coolant void, the reported reactivity change was positive for both simplified single-cell models: `+379 ± 91 pcm` for the proposed design and `+173 ± 75 pcm` for the RBMK-type reference cell. These results do not establish full-core feedback behavior.
-- For the thermal-hydraulics base case (10 MPa and 0.2 MW per channel), the one-dimensional model reported a peak fuel-centre temperature of about 487 °C and a peak inner-cladding temperature of about 354 °C. These are estimates under assumed inputs, not validated reactor performance predictions.
+- The coolant void responses of the two simplified single-cell models differ. In the proposed cell, reactivity rises almost linearly with void, to `+2432 ± 91 pcm` at full void (fit: `+22.8 ± 0.6 pcm` per % void). The RBMK-type reference cell shows no trend (`-0.2 ± 0.5 pcm` per % void). At 20% void, the higher-statistics runs give `+284 ± 64 pcm` (proposed) and `+131 ± 29 pcm` (RBMK-type). The void sweep of the proposed cell used a rectangular-box variant of the model. These are fresh-fuel single-cell results; they do not establish full-core feedback behavior.
+- For the thermal-hydraulics base case (10 MPa and 0.2 MW per channel), the one-dimensional model reported a peak fuel-centre temperature of about 486 °C and a peak inner-cladding temperature of about 354 °C. The model assumed a 0.40 m heated length, but the CAD fuel is 35 cm long; at the same linear heat rate (0.229 MW per channel over 0.40 m) the base case rises to about 511 °C and the most pessimistic combined case to about 657 °C. These are estimates under assumed inputs, not validated reactor performance predictions.
+- Computed from the DAGMC mesh, one cell (22.3 L) holds 5.94 L of D2O (6.53 kg, including 2.5 cm D2O end plates), 0.71 L of fuel and 0.31 L of light water. That is about 32.7 kg of D2O per MW(th) at 0.2 MW per cell.
 
-See [the neutronics results](neutronics/results/tables/) and [the thermal-hydraulics results](thermal_hydraulics/results/tables/) for saved tables. The RBMK-type model is a simplified reference comparison; its complete workflow and raw run outputs are not included in this repository.
+See [the neutronics results](neutronics/results/tables/) and [the thermal-hydraulics results](thermal_hydraulics/results/tables/) for saved tables. The RBMK-type model is a simplified reference comparison.
+
+## Paper and raw data
+
+- [`paper/`](paper/) holds the research paper: `main.pdf` (v1) and `main_v2_draft.pdf` (an intermediate v2 draft with the cell volume inventory, the fuel-length correction, the radial power map and other additions). Every number in both is traced to `paper/extracted_metrics.json`, and `make` in `paper/` rebuilds metrics, figures, audit and PDF. See [paper/README.md](paper/README.md).
+- [`data/raw/`](data/raw/) holds the retained run outputs the paper is built from: all OpenMC statepoints, `summary.h5` and `model.xml` files for the proposed and RBMK-type cells, both DAGMC `.h5m` meshes with their STEP sources, and the thermal-hydraulics case outputs, with a SHA-256 manifest. See [data/raw/README.md](data/raw/README.md).
 
 ## Figures
 
@@ -36,6 +42,8 @@ See [the neutronics results](neutronics/results/tables/) and [the thermal-hydrau
 ## Repository contents
 
 ```text
+paper/                 Research paper (v1 and v2 draft), metrics JSON, figures, and the scripts that build them
+data/raw/              Retained OpenMC statepoints, DAGMC meshes, and thermal-hydraulics outputs used by the paper
 neutronics/            OpenMC model source, workflows, saved result tables, and figures
 thermal_hydraulics/    One-dimensional channel model, configuration, results, and figures
 development/           Development history, version source files, and historical STEP geometry
@@ -48,7 +56,7 @@ The development progression is summarized in [the development history](developme
 
 ## Reproducibility and limitations
 
-The repository preserves source code, STEP geometry, compact result tables, and selected figures. It does not include the generated DAGMC `.h5m` geometry, raw OpenMC statepoints, tallies, or run folders. The original material-assignment and conversion commands were not fully preserved, so the exact DAGMC geometry cannot be rebuilt from this repository alone. The thermal-hydraulics orchestration scripts expect input paths that differ from the repository's current folder layout and require path adjustments to run. The RBMK comparison workflow and its raw outputs are not included.
+The repository preserves source code, STEP geometry, the generated DAGMC `.h5m` meshes, the retained OpenMC statepoints and run folders (in `data/raw/`), compact result tables, and selected figures. VTK exports and `tallies.out` dumps are not included; they can be regenerated from the statepoints. The original material-assignment and conversion commands were not fully preserved, so the `.h5m` meshes cannot be rebuilt from the STEP files alone; use the committed meshes. The thermal-hydraulics orchestration scripts in `thermal_hydraulics/` expect input paths that differ from the repository's current folder layout and require path adjustments to run; the copies in `data/raw/thermal/` are the versions that produced the retained outputs.
 
 This is an exploratory conceptual study, not a validated reactor design, safety analysis, engineering specification, or full-core calculation. The 3% leakage value is an assumption. Thermal-hydraulics results depend on the stated model and assumed inputs. Nothing in this repository should be used for reactor design, licensing, construction, or operation.
 

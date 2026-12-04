@@ -1,0 +1,34 @@
+operating_point:
+  pressure_MPa: 10.0
+  inlet_temp_C: 100.0
+  channel_power_MW: 0.4
+  n_channels: 1
+  target_exit_quality: 0.07
+geometry:
+  heated_length_m: 0.4
+  flow_area_m2: 0.000890641
+  hydraulic_diameter_m: 0.003544
+  heated_perimeter_m: 0.7917
+  n_rods: 18
+  fuel_outer_radius_m: 0.006
+  clad_inner_radius_m: 0.006
+  clad_outer_radius_m: 0.007
+  gap_conductance_W_m2K: 15000
+materials:
+  clad: E110 (Zr-1%Nb)
+  clad_conductivity_W_mK: 20
+  fuel: metallic natural uranium
+  fuel_conductivity_W_mK: 30
+power_shape:
+  power_map_csv: /root/thermal/power_map.csv
+  axial_shape: openmc
+  radial_peaking: 1.2
+  fraction_to_coolant: 0.9
+limits:
+  fuel_temp_limit_C: 650
+  fuel_temp_limit_strict_C: 600
+  interface_temp_limit_C: 550
+  min_chf_margin: 1.35
+  chf_derating_factor: 0.5
+numerics:
+  n_axial_nodes: 50

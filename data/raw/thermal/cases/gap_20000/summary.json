@@ -1,0 +1,18 @@
+{
+  "mdot_kg_s": 0.2831721684515055,
+  "G_kg_m2s": 317.9419861105715,
+  "exit_void": 0.3628926761506908,
+  "exit_quality": 0.07010551950026139,
+  "dp_total_kPa": 3.5716839015923703,
+  "T_wall_max_C": 318.3011090938678,
+  "T_fuel_centre_max_C": 555.4788052196222,
+  "z_T_fuel_max_mm": 36.00000000000001,
+  "fuel_limit_C": 650.0,
+  "fuel_margin_K": 94.52119478037775,
+  "chf_margin_raw_min": 5.182404872772888,
+  "chf_margin_derated_min": 2.591202436386444,
+  "chf_limit": 1.35,
+  "chf_derating_factor": 0.5,
+  "z_chf_min_mm": 396.0,
+  "all_checks_passed": true
+}

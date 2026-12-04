@@ -31,7 +31,7 @@ import openmc
 from CoolProp.CoolProp import PropsSI
 
 H5M = os.environ.get(
-    "SOMUV4_H5M", str(Path(__file__).resolve().parents[2] / "private" / "somuv4.h5m")
+    "SOMUV4_H5M", str(Path(__file__).resolve().parents[2] / "data" / "raw" / "somuv4" / "somuv4.h5m")
 )
 
 QUICK = "--quick" in sys.argv
