@@ -1,4 +1,4 @@
-# Package versions are unpinned; see docs/reproducibility.md for the environment versions recorded for this study.
+# Minimum package list (unpinned). Exact versions used for the study: requirements/neutronics-lock.txt.
 numpy
 openmc
 CoolProp

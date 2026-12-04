@@ -1,0 +1,41 @@
+# Exact package versions of the environment that ran the OpenMC transport calculations, the thermal-hydraulics
+# model and the paper scripts (Python 3.12.3, pip freeze). OpenMC was built from source: git commit
+# 7ecd3a9613f06ed0dc22368c9540faf4aaacc65f (v0.16.0-8, reports 0.16.1.dev8), with DAGMC 3.2.4-62 (c968afb2)
+# and MOAB 5.6.0-139 (c5ca61ff). Install OpenMC/DAGMC/MOAB from those commits; the rest with pip install -r.
+asttokens==3.0.2
+contourpy==1.3.3
+CoolProp==8.0.0
+cycler==0.12.1
+endf==0.1.12
+executing==2.2.1
+fonttools==4.63.0
+h5py==3.16.0
+iapws==1.5.5
+ipython==9.16.1
+ipython_pygments_lexers==1.1.1
+jedi==0.20.0
+kiwisolver==1.5.0
+lxml==6.1.2
+matplotlib==3.11.1
+matplotlib-inline==0.2.2
+numpy==2.5.2
+# openmc  (source build, commit 7ecd3a961; see above)
+packaging==26.3
+pandas==3.0.5
+parso==0.8.7
+pexpect==4.9.0
+pillow==12.3.0
+prompt_toolkit==3.0.53
+psutil==7.2.2
+ptyprocess==0.7.0
+pure_eval==0.2.3
+Pygments==2.21.0
+pyparsing==3.3.2
+python-dateutil==2.9.0.post0
+PyYAML==6.0.3
+scipy==1.18.1
+six==1.17.0
+stack-data==0.6.3
+traitlets==5.16.1
+uncertainties==3.2.3
+wcwidth==0.8.2

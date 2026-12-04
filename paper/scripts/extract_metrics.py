@@ -10,7 +10,7 @@ Sources (all read, nothing typed in by hand except constants marked ASSUMPTION):
   /root/thermal/*                       1-D thermal-hydraulic outputs (summary.json, cases, scans)
 
 Output: /root/somuv4/paper/extracted_metrics.json
-Run with: /root/openmc-py312-env/bin/python extract_metrics.py
+Run with: python extract_metrics.py   (needs h5py, numpy, PyYAML only; no OpenMC import)
 """
 import csv
 import glob
@@ -21,7 +21,8 @@ from math import sqrt
 import h5py
 import numpy as np
 
-DATA = os.environ.get("DATA_ROOT", "/root")  # folder holding somuv4/, rbmkagain/, thermal/ (repo: data/raw)
+_REPO_RAW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "raw"))
+DATA = os.environ.get("DATA_ROOT", _REPO_RAW if os.path.isdir(_REPO_RAW) else "/root")  # holds somuv4/, rbmkagain/, thermal/
 PAPER = os.environ.get("PAPER_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROOT = f"{DATA}/somuv4"
 TH = f"{DATA}/thermal"
@@ -203,16 +204,19 @@ M["entropy_csv"] = ent
 
 # ---------------------------------------------------------------- geometry
 try:
-    import openmc
-    dag = openmc.DAGMCUniverse(f"{ROOT}/somuv4.h5m")
-    ll, ur = dag.bounding_box
+    # bounding box straight from the mesh vertices (identical to openmc.DAGMCUniverse.bounding_box for this file);
+    # material tags from volumes.json, which cell_volumes.py reads from the same mesh with pymoab
+    with h5py.File(f"{ROOT}/somuv4.h5m", "r") as _h5m:
+        _xyz = _h5m["tstt/nodes/coordinates"][()]
+    ll, ur = _xyz.min(axis=0), _xyz.max(axis=0)
+    _tags = sorted(json.load(open(f"{PAPER}/volumes.json"))["proposed"]["materials"])
     dx, dy, dz = (ur - ll)
     flat = min(dx, dy)
     M["geometry"] = dict(bbox_cm=[float(dx), float(dy), float(dz)], flat_to_flat_cm=float(flat),
                          corner_to_corner_cm=float(max(dx, dy)), ratio=float(max(dx, dy) / flat),
                          hex_edge_cm=float(flat / sqrt(3)), hex_area_cm2=float(sqrt(3) / 2 * flat ** 2),
                          cell_volume_cm3=float(sqrt(3) / 2 * flat ** 2 * dz),
-                         material_tags=sorted(dag.material_names))
+                         material_tags=_tags)
 except Exception as exc:  # pragma: no cover
     M["geometry"] = dict(error=str(exc))
 vol = f"{PAPER}/volumes.json"
@@ -406,14 +410,35 @@ if "volumes" in M:
     )
 
 # ---- radial fission-power / flux map (box-model baseline, 20x20x20 mesh)
-import openmc  # noqa: E402  (reading a statepoint only)
-_sp = openmc.StatePoint(f"{ROOT}/baseline/statepoint.100.h5", autolink=False)
-_t = _sp.get_tally(name="power_map")
-_mesh = _t.find_filter(openmc.MeshFilter).mesh
+def read_mesh_tally(path, name):
+    """Mean and std. dev. of a single-mesh-filter tally, read with h5py (same formulas as openmc.StatePoint)."""
+    with h5py.File(path, "r") as f:
+        tl = f["tallies"]
+        g = next(tl[k] for k in tl if k.startswith("tally ") and tl[k]["name"][()].decode() == name)
+        n = int(g["n_realizations"][()])
+        fid = int(g["filters"][()][0])
+        mesh = tl["meshes"][f"mesh {int(tl['filters'][f'filter {fid}']['bins'][()])}"]
+        dim = [int(x) for x in mesh["dimension"][()]]
+        ll, ur = mesh["lower_left"][()], mesh["upper_right"][()]
+        scores = [x.decode() for x in g["score_bins"][()]]
+        r = g["results"][()]                     # (bins, scores, [sum, sum_sq]) for one nuclide
+    mean = r[..., 0] / n
+    sd = np.sqrt(np.maximum(r[..., 1] / n - mean ** 2, 0.0) / (n - 1))
+    return dict(dim=dim, lower_left=ll, upper_right=ur,
+                mean={sc: mean[:, i] for i, sc in enumerate(scores)}, sd={sc: sd[:, i] for i, sc in enumerate(scores)})
+
+
+class _Mesh:
+    def __init__(self, t):
+        self.dimension, self.lower_left, self.upper_right = t["dim"], t["lower_left"], t["upper_right"]
+
+
+_t = read_mesh_tally(f"{ROOT}/baseline/statepoint.100.h5", "power_map")
+_mesh = _Mesh(_t)
 _nx, _ny, _nz = _mesh.dimension
-_kf = _t.get_values(scores=["kappa-fission"]).reshape(_nz, _ny, _nx)  # OpenMC mesh order: x fastest
-_fl = _t.get_values(scores=["flux"]).reshape(_nz, _ny, _nx)
-_kf_sd = _t.get_values(scores=["kappa-fission"], value="std_dev").reshape(_nz, _ny, _nx)
+_kf = _t["mean"]["kappa-fission"].reshape(_nz, _ny, _nx)  # OpenMC mesh order: x fastest
+_fl = _t["mean"]["flux"].reshape(_nz, _ny, _nx)
+_kf_sd = _t["sd"]["kappa-fission"].reshape(_nz, _ny, _nx)
 _pxy = _kf.sum(axis=0)
 _fxy = _fl.sum(axis=0)
 _mask = _pxy > 0
@@ -453,6 +478,93 @@ if "volumes" in M:
                                          note="0.2 MW over 0.35 m has the same linear power as P_eq over the 0.40 m model; "
                                               "clad OD 13.6 vs 14.0 mm not corrected")
 M["v2"] = V2
+
+# ---- v3: thermal model rerun at the CAD fuel length (data/derived; plain-Python thermal model, no OpenMC)
+DER = os.environ.get("DERIVED_ROOT", os.path.normpath(os.path.join(DATA, "..", "derived")))
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None if v == "" else v
+
+
+def _kappa_layers(path):
+    """kappa-fission summed over x, y for every z layer of an OpenMC mesh-tally CSV (all layers, in z order)."""
+    acc = {}
+    with open(path) as f:
+        rows = csv.reader(f)
+        next(rows); next(rows)
+        for r in rows:
+            if r[4] == "kappa-fission":
+                acc[int(r[2])] = acc.get(int(r[2]), 0.0) + float(r[5])
+    return np.array([acc[k] for k in sorted(acc)])
+
+
+def _th_set(folder):
+    cfg_ = yaml.safe_load(open(f"{folder}/config.yaml"))
+    cases_ = {r["case"]: {k: _num(v) for k, v in r.items() if k != "case"}
+              for r in csv.DictReader(open(f"{folder}/cases_summary.csv"))}
+    allow_ = {r["case"]: {k: _num(v) for k, v in r.items() if k != "case"}
+              for r in csv.DictReader(open(f"{folder}/allowable_power.csv"))}
+    ch_ = list(csv.DictReader(open(f"{folder}/cases/base/channel_results.csv", encoding="utf-8-sig")))
+    rel_ = np.array([float(r["rel_power"]) for r in ch_])
+    z_ = np.array([float(r["z_m"]) for r in ch_])
+    ql_ = np.array([float(r["q_lin_W_m_per_rod"]) for r in ch_])
+    ps_ = cfg_["power_shape"]
+    return dict(heated_length_m=cfg_["geometry"]["heated_length_m"],
+                end_layer_correction=ps_.get("fuel_z_range_cm") is not None,
+                cases=cases_, allowable=allow_,
+                base_summary=json.load(open(f"{folder}/cases/base/summary.json")),
+                rel_power_min=float(rel_.min()), rel_power_max=float(rel_.max()),
+                z_rel_power_max_mm=float(z_[rel_.argmax()] * 1e3),
+                q_lin_avg_kW_m=float(ql_.mean() / 1e3), q_lin_peak_kW_m=float(ql_.max() / 1e3),
+                profile_z_over_L=(z_ / cfg_["geometry"]["heated_length_m"]).tolist(), profile_rel_power=rel_.tolist())
+
+
+V3 = {}
+if os.path.isdir(f"{DER}/thermal_L035"):
+    V3["thermal_L035"] = _th_set(f"{DER}/thermal_L035")
+    V3["thermal_L035_endcorr"] = _th_set(f"{DER}/thermal_L035_endcorr")
+    # end-layer correction applied to the tally itself (same arithmetic as channel.axial_layers_fuel_overlap)
+    _ps = yaml.safe_load(open(f"{DER}/thermal_L035_endcorr/config.yaml"))["power_shape"]
+    _k = _kappa_layers(f"{TH}/power_map.csv")
+    _e = np.linspace(_ps["mesh_z_range_cm"][0], _ps["mesh_z_range_cm"][1], len(_k) + 1)
+    _ov = np.clip(np.minimum(_e[1:], _ps["fuel_z_range_cm"][1]) - np.maximum(_e[:-1], _ps["fuel_z_range_cm"][0]), 0, None)
+    _act = _k > 0
+    _q = _k[_ov > 0] / _ov[_ov > 0]
+    V3["axial_tally"] = dict(
+        mesh_z_range_cm=_ps["mesh_z_range_cm"], fuel_z_range_cm=_ps["fuel_z_range_cm"], n_layers=int(len(_k)),
+        layer_height_cm=float(_e[1] - _e[0]), n_active_layers=int(_act.sum()),
+        end_layer_fuel_cm=[float(_ov[_ov > 0][0]), float(_ov[_ov > 0][-1])],
+        layer_peak_to_mean_uncorrected=float((_k[_act] / _k[_act].mean()).max()),
+        end_layer_rel_uncorrected=[float(x) for x in (_k[_act] / _k[_act].mean())[[0, -1]]],
+        linear_peak_to_mean_corrected=float((_q / _q.mean()).max()),
+        end_linear_rel_corrected=[float(x) for x in (_q / _q.mean())[[0, -1]]])
+    # thermal map vs retained baseline tally
+    _kb = _kappa_layers(f"{ROOT}/baseline/power_map.csv")
+    _a = _k[_act] / _k[_act].mean()
+    _b = _kb[_kb > 0] / _kb[_kb > 0].mean()
+    V3["power_map_check"] = dict(
+        max_abs_shape_diff=float(np.abs(_a - _b).max()), max_rel_shape_diff=float(np.abs(_a / _b - 1).max()),
+        L035=json.load(open(f"{DER}/thermal_map_check/L035/summary.json")),
+        L035_endcorr=json.load(open(f"{DER}/thermal_map_check/L035_endcorr/summary.json")))
+    _t40 = M["thermal"]["summary"]
+    _SCAN2CASE = {"base (openmc axial, gap 15000)": "base", "gap 10000": "gap_10000", "gap 5000": "gap_5000",
+                  "hot channel x1.2": "hot_1.2", "cosine axial": "cosine_axial", "cosine + hot x1.2": "cosine_hot1.2"}
+    V3["deltas"] = dict(
+        L035_minus_L040_T_fuel_K=V3["thermal_L035"]["base_summary"]["T_fuel_centre_max_C"] - _t40["T_fuel_centre_max_C"],
+        endcorr_minus_L035_T_fuel_K=(V3["thermal_L035_endcorr"]["base_summary"]["T_fuel_centre_max_C"]
+                                     - V3["thermal_L035"]["base_summary"]["T_fuel_centre_max_C"]),
+        map_check_minus_thermal_map_L035_K=(V3["power_map_check"]["L035"]["T_fuel_centre_max_C"]
+                                            - V3["thermal_L035"]["base_summary"]["T_fuel_centre_max_C"]),
+        map_check_minus_thermal_map_endcorr_K=(V3["power_map_check"]["L035_endcorr"]["T_fuel_centre_max_C"]
+                                               - V3["thermal_L035_endcorr"]["base_summary"]["T_fuel_centre_max_C"]),
+        rescale_vs_rerun_max_abs_T_fuel_K=max(
+            abs(V2["thermal_35cm_equivalent"]["cases"][scan]["T_fuel_C"]
+                - V3["thermal_L035"]["cases"][case]["T_fuel_centre_max_C"]) for scan, case in _SCAN2CASE.items()))
+M["v3"] = V3
 
 # ---- CSV exports of tables used in the paper
 EXP = f"{PAPER}/exports"

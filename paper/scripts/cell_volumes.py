@@ -15,7 +15,8 @@ import os
 import numpy as np
 from pymoab import core, types
 
-DATA = os.environ.get("DATA_ROOT", "/root")
+_REPO_RAW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "raw"))
+DATA = os.environ.get("DATA_ROOT", _REPO_RAW if os.path.isdir(_REPO_RAW) else "/root")  # holds somuv4/, rbmkagain/, thermal/
 PAPER = os.environ.get("PAPER_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FILES = {"proposed": f"{DATA}/somuv4/somuv4.h5m", "rbmk": f"{DATA}/rbmkagain/benchmark.h5m"}
 

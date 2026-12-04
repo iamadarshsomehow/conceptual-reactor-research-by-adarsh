@@ -1,0 +1,14 @@
+
+=== CASE COMPARISON ===
+         case  exit_x  exit_void  dp_kPa  T_wall_max_C  T_fuel_centre_max_C  margin_650_K  margin_600_K  T_clad_in_max_C  interface_margin_K  CHF_margin_raw  CHF_margin_derated  checks_passed
+         base  0.0701      0.330    2.95         317.9                550.4          99.6          49.6            368.4               181.6           14.58                7.29           True
+    nodes_100  0.0701      0.330    2.95         317.9                550.3          99.7          49.7            368.4               181.6           14.46                7.23           True
+      hot_1.2  0.2330      0.608    2.78         318.6                597.6          52.4           2.4            379.2               170.8            9.77                4.89           True
+     gap_5000  0.0701      0.330    2.95         317.9                696.0         -46.0         -96.0            368.4               181.6           14.58                7.29           True
+    gap_10000  0.0701      0.330    2.95         317.9                586.8          63.2          13.2            368.4               181.6           14.58                7.29           True
+ cosine_axial  0.0701      0.330    2.88         318.6                600.1          49.9          -0.1            379.8               170.2           13.14                6.57           True
+cosine_hot1.2  0.2330      0.608    2.67         319.4                657.1          -7.1         -57.1            392.7               157.3           10.95                5.47           True
+
+Limits: fuel 650 C (strict 600 C), interface 550 C, CHF margin 1.35 (derating 0.5).
+Negative fuel_margin_K = limit exceeded.  Saved cases_summary.csv
+Saved cases_comparison.png

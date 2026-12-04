@@ -61,6 +61,29 @@ def axial_layers_from_openmc(csv_path):
     return active.values / active.values.mean()   # relative power, mean = 1
 
 
+def axial_layers_fuel_overlap(csv_path, mesh_z_cm, fuel_z_cm):
+    """Linear power per mesh layer, corrected for layers that only partly contain fuel.
+
+    The tally mesh can be taller than the fuel (here it also covers the D2O/graphite end plates), so the two end
+    layers that cut the fuel ends hold less fuel than a full layer. Dividing each layer's power by the fuel length
+    inside it gives the linear power in the fuel. Returns (relative linear power, positions as fractions of the
+    fuel length at the centre of the fuel part of each layer). Power is taken as uniform inside each layer.
+    """
+    d = pd.read_csv(csv_path, skiprows=[1])
+    d.columns = ["x", "y", "z", "nuclide", "score", "mean", "std"]
+    per_z = d[d.score == "kappa-fission"].groupby("z")["mean"].sum().sort_index().values
+    edges = np.linspace(float(mesh_z_cm[0]), float(mesh_z_cm[1]), len(per_z) + 1)
+    lo = np.maximum(edges[:-1], float(fuel_z_cm[0]))
+    hi = np.minimum(edges[1:], float(fuel_z_cm[1]))
+    overlap = np.clip(hi - lo, 0.0, None)
+    keep = overlap > 1e-9
+    if np.any(per_z[~keep] > 0):
+        print("  WARNING: tally layers outside the fuel range carry power; check mesh_z_range_cm / fuel_z_range_cm")
+    q = per_z[keep] / overlap[keep]
+    pos = (0.5 * (lo + hi)[keep] - float(fuel_z_cm[0])) / (float(fuel_z_cm[1]) - float(fuel_z_cm[0]))
+    return q / q.mean(), pos
+
+
 def build_profile(cfg, n_nodes):
     """Relative axial power f(z) at node centres, normalised so mean(f) = 1."""
     shape = cfg["power_shape"]["axial_shape"]
@@ -72,10 +95,17 @@ def build_profile(cfg, n_nodes):
     else:
         base_dir = os.path.dirname(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "config.yaml"))
         csv = os.path.join(base_dir, cfg["power_shape"]["power_map_csv"])
-        layers = axial_layers_from_openmc(csv)
-        lc = (np.arange(len(layers)) + 0.5) / len(layers)
+        ps = cfg["power_shape"]
+        if ps.get("mesh_z_range_cm") is not None and ps.get("fuel_z_range_cm") is not None:
+            # optional: place layers at their true fuel positions and correct partial end layers
+            layers, lc = axial_layers_fuel_overlap(csv, ps["mesh_z_range_cm"], ps["fuel_z_range_cm"])
+            print(f"  OpenMC (fuel-overlap corrected): {len(layers)} layers, linear-power peak/mean = {layers.max():.3f}")
+        else:
+            # original behaviour: active layers spread evenly over the heated length
+            layers = axial_layers_from_openmc(csv)
+            lc = (np.arange(len(layers)) + 0.5) / len(layers)
+            print(f"  OpenMC: {len(layers)} active z-layers, layer peak/mean = {layers.max():.3f}")
         f = np.interp(zc, lc, layers)             # flat beyond first/last layer centre
-        print(f"  OpenMC: {len(layers)} active z-layers, layer peak/mean = {layers.max():.3f}")
     return f / f.mean()
 
 

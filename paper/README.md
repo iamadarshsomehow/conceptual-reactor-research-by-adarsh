@@ -3,7 +3,7 @@
 | File | What it is |
 |---|---|
 | `main.tex` / `main.pdf` | **v1** of the paper (15 pages). Frozen; not edited after release. |
-| `main_v2_draft.tex` / `main_v2_draft.pdf` | **v2 intermediate draft** (18 pages): v1 plus the additions listed below. Not a separate paper. |
+| `main_v2_draft.tex` / `main_v2_draft.pdf` | **v2 intermediate draft** (19 pages): v1 plus the additions listed below. Not a separate paper. |
 | `references.bib` | bibliography (shared) |
 | `extracted_metrics.json` | every number quoted in either version (v2 additions are under the key `v2`) |
 | `volumes.json` | per-material cell volumes computed from the DAGMC meshes |
@@ -22,13 +22,13 @@ Rebuild everything with `make` from this folder (see `Makefile`; set `PY=` / `MO
 |---|---|---|
 | `make check-data` | `sha256sum -c` | `../data/raw/MANIFEST.sha256` |
 | `make volumes` (optional) | `scripts/cell_volumes.py` (needs pymoab) | `somuv4/somuv4.h5m`, `rbmkagain/benchmark.h5m` |
-| `make metrics` | `scripts/extract_metrics.py` (h5py, numpy, PyYAML, openmc for reading one tally) | statepoints, entropy CSVs, `thermal/*`, `volumes.json` |
+| `make metrics` | `scripts/extract_metrics.py` (h5py, numpy, PyYAML; no OpenMC import) | statepoints, entropy CSVs, `thermal/*`, `volumes.json`, `../data/derived/` |
 | `make figures` | `scripts/make_figures.py`, `scripts/make_figures_v2.py` | `extracted_metrics.json`, `thermal/cases/*` |
 | `make audit` / `make audit-v1` | `scripts/audit_numbers.py` | the `.tex` file vs `extracted_metrics.json` |
 | `make pdf` / `make pdf-v1` | `pdflatex` + `bibtex` | |
 
 The scripts take the data folder from `DATA_ROOT` (the Makefile sets it to `../data/raw`).
-The audit matches 577 numbers in v1 and 702 in the v2 draft. The few unmatched tokens are isotope labels,
+The audit matches 577 numbers in v1 and 815 in the v2 draft. The few unmatched tokens are isotope labels,
 literature constants (Thom 22.65/87, U alpha-beta 668 C, graphite density range), software versions and 2.25e6 histories.
 
 `scripts/sensitivity_runs.py` was prepared but **not executed**. It defines the material-density, hot-D2O and
@@ -45,6 +45,15 @@ hexagonal-model void cases listed as future work (iii) in the paper. None of its
    **generation-wise k** plot (lag-1 autocorrelation -0.02).
 4. Plant schematic, highlights, plain-language summary, nomenclature, a qualitative reactor-type table and a
    known-bias table; corrected geometry entries in Table 1; data availability pointing to `data/raw/`.
+5. **Thermal model rerun at the 0.35 m fuel length** (new Sect. 4.7, Table 8, Fig. 11; JSON key `v3`). Only the
+   thermal model was rerun; outputs are in `../data/derived/`. The rerun confirms the earlier rescale estimate
+   (within 0.04 K). It also exposes that the two end layers of the OpenMC power tally hold only 1.5 of 2 cm of fuel;
+   corrected, the linear power at the fuel ends is 1.29x the mean (was 1.00). Base case 550 C, low gap conductance
+   696 C, allowable power 0.176-0.285 MW per channel. The thermal power map is from a box run whose statepoint was
+   not kept; the retained tally gives the same shape within 1% and peak temperatures within 1.7 K.
+
+Tests: `python -m pytest ../tests` from here (or `tests` from the repository root) reruns the metrics and the
+audit and checks them against the committed files; GitHub Actions runs it on every push.
 
 ## What changed relative to the two Word drafts
 

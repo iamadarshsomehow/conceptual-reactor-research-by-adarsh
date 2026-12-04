@@ -1,0 +1,53 @@
+== Inputs ==
+  OpenMC: 18 active z-layers, layer peak/mean = 1.087
+
+== Layer 1 results: energy balance ==
+  channel power to coolant :    180.00 kW (90% of 200.0 kW fuel heat; fraction is an ASSUMPTION)
+  heat generated in fuel   :    200.00 kW (sets fuel/clad temperatures)
+  inlet T / Tsat / subcool :  100.0 C /  311.0 C /  211.0 K
+  mass flow                :    0.1677 kg/s
+  mass flux G              :     188.3 kg/m2s
+  mean wall heat flux      :     721.8 kW/m2
+  bulk saturation reached  : z =  322.0 mm of 350 mm
+  exit quality (design P)  :    0.0700 (target 0.07)
+
+== Layer 2 results: void fraction and pressure drop ==
+  exit void fraction       :     0.330
+  exit quality (exit P)    :    0.0701
+  pressure drop total      :     2.942 kPa
+    friction               :     0.081 kPa
+    gravity                :     2.821 kPa
+    acceleration           :     0.039 kPa
+  exit pressure            :    9.9971 MPa (inlet 10.0 MPa)
+
+== Layer 3 results: wall, clad and fuel temperatures ==
+  peak linear power        :     34.26 kW/m per rod (mean 31.75); peak wall flux 779 kW/m2
+  wall boiling (Thom) from : z =    3.5 mm (50 of 50 nodes boiling)
+  max clad outer (wall) T  :     317.3 C
+  max clad inner T         :     359.4 C
+  max fuel surface T       :     419.9 C
+  max fuel centerline T    :     510.8 C at z = 32 mm
+  drops at that height     : clad 42 K, gap 61 K, fuel 91 K, wall-to-saturation 6.3 K
+  fuel temperature limit   : 650 C -> margin +139.2 K [OK]
+  strict fuel limit        : 600 C -> margin +89.2 K [OK]
+  fuel-clad interface limit: 550 C vs max clad inner 359.4 C -> margin +190.6 K [OK] (interface taken as clad inner surface)
+  Dittus-Boelter validity  : 50 of 50 nodes have Re < 1e4 (min Re 2410); treat the liquid-region wall temperature as approximate
+
+== Layer 4 results: CHF margin (Biasi) ==
+  CHF range along channel  :  13.55 to 14.89 MW/m2
+  minimum margin, raw Biasi:     18.80 at z = 346 mm
+  with derating factor 0.50:      9.40 at z = 346 mm
+  CHF margin limit         : 1.35 -> [OK] (judged on the derated value)
+  Biasi validity: pressure 2.7-14 MPa: inside; mass flux 100-6000 kg/m2s: inside; diameter 3-37.5 mm: inside; length 0.2-6 m: inside
+  Biasi quality range starts near x = 0.075; exit quality here = 0.070 (below the range edge: extrapolation)
+  note: hydraulic diameter is near the lower edge of the Biasi range
+
+== Checks ==
+  sum of slice heat = 180.000 kW, channel heat to coolant = 180.000 kW
+  mdot*(h_out-h_in) = 180.000 kW
+  ENERGY BALANCE CHECK: PASSED
+  VOID/PRESSURE SANITY CHECK (0<=alpha<=1, alpha rising, finite dp): PASSED
+  TEMPERATURE CHAIN CHECK (centre >= fuel surf >= clad in >= wall >= bulk, rod power sums to channel power): PASSED
+  CHF SANITY CHECK (finite, positive): PASSED
+
+Saved channel_results.csv and channel_energy_balance.png

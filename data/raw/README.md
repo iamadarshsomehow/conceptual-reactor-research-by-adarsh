@@ -19,6 +19,7 @@ The layout mirrors the original working folders (`somuv4/`, `rbmkagain/`, `therm
 | `somuv4.h5m`, `somuv4.step` | — | DAGMC geometry and the source CAD |
 | `entropy_*.csv`, `results_*.csv/.md`, `sweep_results.csv`, `axial_power_profile.csv`, `openfoam_power_input.txt` | — | post-processed outputs written by the run scripts |
 | `drain_runs.py`, `sweep_all.py`, `somuv4.py`, `make_void_chart.py` | — | the scripts exactly as they were run (they use the original absolute paths) |
+| `cba.py`, `abc.py` | early `model.py` | post-processing of the exploratory `statepoint.35.h5`: `cba.py` wrote `axial_power_profile.csv` and `openfoam_power_input.txt`, `abc.py` a VTK flux/power export. Not used by the paper |
 | `statepoint.25.h5`, `statepoint.35.h5`, `summary.h5`, `model.xml` (top level) | early `model.py` | exploratory runs only; not used for any result in the paper |
 
 Every run folder has `model.xml` (the complete model, including materials and settings) and `summary.h5`.
@@ -31,6 +32,8 @@ folders also hold a high-statistics `statepoint.100.h5`. `benchmark.h5m` / `benc
 `rbmkv2.py` is the run script.
 
 ## `thermal/` — one-dimensional channel model
+
+**Power-map provenance.** `thermal/power_map.csv` is a 20×20×20 flux and kappa-fission mesh tally of the box-model baseline, but it is not the tally in the retained `somuv4/baseline/statepoint.100.h5` (`somuv4/baseline/power_map.csv`): the values differ slightly, so it came from another box-baseline run whose statepoint was not kept. The two axial shapes agree to within 1% of the mean at every layer, and `data/derived/thermal_map_check/` reruns the thermal base case with the retained tally. Both meshes span z = -2.5 to 37.5 cm in 2 cm layers, while the fuel spans 0 to 35 cm.
 
 `config.yaml`, `channel.py`, `props.py`, `run_cases.py`, `power_scan.py` are the model. `cases/` holds the eight
 sensitivity cases, `scan_runs/` the 78 power-scan runs, and `cases_summary.csv`, `allowable_power.csv`,

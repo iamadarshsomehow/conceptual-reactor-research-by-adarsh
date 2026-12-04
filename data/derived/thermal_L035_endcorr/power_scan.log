@@ -1,0 +1,17 @@
+case: base (openmc axial, gap 15000)
+case: gap 10000
+case: gap 5000
+case: hot channel x1.2
+case: cosine axial
+case: cosine + hot x1.2
+
+=== POWER AT WHICH EACH LIMIT IS REACHED (MW, channel; None = not reached up to 0.4 MW; a value equal to 0.1 means already exceeded at the lowest power) ===
+                          case  P_fuel_650C  P_fuel_600C P_interface P_chf allowable_MW_(650C) allowable_MW_(600C)
+base (openmc axial, gap 15000)        0.285        0.242        None  None               0.285               0.242
+                     gap 10000        0.246        0.210        None  None               0.246                0.21
+                      gap 5000        0.176        0.150        None  None               0.176                0.15
+              hot channel x1.2        0.237        0.202        None  None               0.237               0.202
+                  cosine axial        0.235        0.200        None  None               0.235                 0.2
+             cosine + hot x1.2        0.196        0.167        None  None               0.196               0.167
+
+Saved scan_all.csv, allowable_power.csv, power_scan.png

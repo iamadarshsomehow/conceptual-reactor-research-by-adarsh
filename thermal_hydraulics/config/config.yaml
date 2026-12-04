@@ -27,8 +27,11 @@ materials:                      # thermal conductivities, assumptions (constant 
   fuel_conductivity_W_mK: 30
 
 power_shape:
-  power_map_csv: power_map.csv  # OpenMC mesh tally, kappa-fission; same folder as this file
+  power_map_csv: ../data/power_map.csv  # OpenMC mesh tally, kappa-fission; path relative to this file
   axial_shape: openmc           # "openmc" = use the tally layers; "cosine" = conservative case
+  # Optional end-layer correction (off when absent; the original runs did not use it):
+  # mesh_z_range_cm: [-2.5, 37.5]  # z-extent of the tally mesh
+  # fuel_z_range_cm: [0.0, 35.0]   # fuel extent in the CAD; partial end layers are rescaled
   radial_peaking: null          # hot-channel power multiplier (null = average channel).
                                 # Flow stays fixed at the average-channel value, so exit quality rises.
   fraction_to_coolant: 0.90     # ASSUMPTION: 10% of the fuel heat passes from the water to the D2O; fuel/clad flux unaffected

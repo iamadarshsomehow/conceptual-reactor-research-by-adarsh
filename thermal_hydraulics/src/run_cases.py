@@ -1,10 +1,11 @@
 """run_cases.py - run the planned cases through channel.py and print one table.
 
-Run from the folder that holds channel.py, config.yaml, props.py, power_map.csv:
-    python run_cases.py
-Each case runs in cases/<name>/ (its own CSV, plot and summary.json).
-Writes cases_summary.csv with the table.
+Usage:
+    python run_cases.py [--config path/to/config.yaml] [--out folder]
+Each case runs in <out>/cases/<name>/ (its own CSV, plot and summary.json).
+Writes <out>/cases_summary.csv and <out>/cases_comparison.png.
 """
+import argparse
 import copy
 import json
 import os
@@ -15,11 +16,24 @@ import pandas as pd
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, "config.yaml")) as fh:
+# Config and output locations. Defaults: a config.yaml next to this script (original flat layout) or,
+# in the repository layout, ../config/config.yaml with outputs in ../output/.
+_flat = os.path.exists(os.path.join(HERE, "config.yaml"))
+_ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+_ap.add_argument("--config", default=os.path.join(HERE, "config.yaml") if _flat
+                 else os.path.normpath(os.path.join(HERE, "..", "config", "config.yaml")),
+                 help="base config.yaml (power_map_csv is resolved relative to this file)")
+_ap.add_argument("--out", default=HERE if _flat else os.path.normpath(os.path.join(HERE, "..", "output")),
+                 help="folder for case runs and summary files")
+ARGS = _ap.parse_args()
+CFG_PATH = os.path.abspath(ARGS.config)
+OUT = os.path.abspath(ARGS.out)
+os.makedirs(OUT, exist_ok=True)
+with open(CFG_PATH) as fh:
     BASE = yaml.safe_load(fh)
 
 # Make the power-map path absolute so every case folder can find it.
-BASE["power_shape"]["power_map_csv"] = os.path.join(HERE, BASE["power_shape"]["power_map_csv"])
+BASE["power_shape"]["power_map_csv"] = os.path.normpath(os.path.join(os.path.dirname(CFG_PATH), BASE["power_shape"]["power_map_csv"]))
 
 
 def variant(**changes):
@@ -42,7 +56,7 @@ CASES = {
 
 rows = []
 for name, cfg in CASES.items():
-    folder = os.path.join(HERE, "cases", name)
+    folder = os.path.join(OUT, "cases", name)
     os.makedirs(folder, exist_ok=True)
     cfg_path = os.path.join(folder, "config.yaml")
     with open(cfg_path, "w") as fh:
@@ -76,7 +90,7 @@ for name, cfg in CASES.items():
     })
 
 df = pd.DataFrame(rows)
-df.to_csv(os.path.join(HERE, "cases_summary.csv"), index=False)
+df.to_csv(os.path.join(OUT, "cases_summary.csv"), index=False)
 print("\n=== CASE COMPARISON ===")
 print(df.to_string(index=False))
 print(f"\nLimits: fuel {BASE['limits']['fuel_temp_limit_C']} C (strict {BASE['limits']['fuel_temp_limit_strict_C']} C), interface {BASE['limits']['interface_temp_limit_C']} C, "
@@ -97,5 +111,5 @@ ax.axhline(BASE["limits"]["interface_temp_limit_C"], color="m", ls="-.", label="
 ax.set_xticks(list(xs)); ax.set_xticklabels(df["case"], rotation=30, ha="right")
 ax.set_ylabel("temperature (C)"); ax.set_title("Temperature limits by case (channel power from config.yaml)")
 ax.legend(fontsize=8); ax.grid(axis="y", alpha=0.3)
-fig.tight_layout(); fig.savefig(os.path.join(HERE, "cases_comparison.png"), dpi=130)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "cases_comparison.png"), dpi=130)
 print("Saved cases_comparison.png")

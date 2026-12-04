@@ -4,11 +4,11 @@ Runs channel.py for a list of powers in several cases, then finds by linear
 interpolation the power at which each limit is reached:
   fuel centre 650 C, fuel centre 600 C, interface (clad inner) 550 C,
   derated CHF margin = limit.
-Run from the folder with channel.py, config.yaml, props.py, power_map.csv:
-    python power_scan.py
-Writes scan_all.csv, allowable_power.csv, power_scan.png.  About 3-6 minutes.
+Usage:
+    python power_scan.py [--config path/to/config.yaml] [--out folder]
+Writes <out>/scan_all.csv, allowable_power.csv, power_scan.png and <out>/scan_runs/.  About 3-6 minutes.
 """
-import copy, json, os, subprocess, sys
+import argparse, copy, json, os, re, subprocess, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -17,9 +17,22 @@ import pandas as pd
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(HERE, "config.yaml")) as fh:
+# Config and output locations. Defaults: a config.yaml next to this script (original flat layout) or,
+# in the repository layout, ../config/config.yaml with outputs in ../output/.
+_flat = os.path.exists(os.path.join(HERE, "config.yaml"))
+_ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+_ap.add_argument("--config", default=os.path.join(HERE, "config.yaml") if _flat
+                 else os.path.normpath(os.path.join(HERE, "..", "config", "config.yaml")),
+                 help="base config.yaml (power_map_csv is resolved relative to this file)")
+_ap.add_argument("--out", default=HERE if _flat else os.path.normpath(os.path.join(HERE, "..", "output")),
+                 help="folder for case runs and summary files")
+ARGS = _ap.parse_args()
+CFG_PATH = os.path.abspath(ARGS.config)
+OUT = os.path.abspath(ARGS.out)
+os.makedirs(OUT, exist_ok=True)
+with open(CFG_PATH) as fh:
     BASE = yaml.safe_load(fh)
-BASE["power_shape"]["power_map_csv"] = os.path.join(HERE, BASE["power_shape"]["power_map_csv"])
+BASE["power_shape"]["power_map_csv"] = os.path.normpath(os.path.join(os.path.dirname(CFG_PATH), BASE["power_shape"]["power_map_csv"]))
 L = BASE["limits"]
 POWERS = [round(float(p), 3) for p in np.arange(0.10, 0.401, 0.025)]    # MW
 
@@ -39,7 +52,7 @@ CASES = {
 }
 
 def run(cfg, tag):
-    folder = os.path.join(HERE, "scan_runs", tag)
+    folder = os.path.join(OUT, "scan_runs", tag)
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, "config.yaml")
     with open(path, "w") as fh:
@@ -59,7 +72,8 @@ for cname, cfg in CASES.items():
     print(f"case: {cname}")
     for p in POWERS:
         c = copy.deepcopy(cfg); c["operating_point"]["channel_power_MW"] = p
-        s = run(c, f"{cname.split(' ')[0]}_{abs(hash(cname))%10000}_{p}")
+        # stable folder name (the original used Python's per-process string hash, which changes between runs)
+        s = run(c, re.sub(r"[^A-Za-z0-9.]+", "_", cname).strip("_") + f"_{p}")
         if s is None:
             continue
         rows.append(dict(case=cname, power_MW=p, T_fuel_centre_C=s["T_fuel_centre_max_C"],
@@ -68,7 +82,7 @@ for cname, cfg in CASES.items():
                          exit_quality=s["exit_quality"], exit_void=s["exit_void"],
                          mdot=s["mdot_kg_s"]))
 df = pd.DataFrame(rows)
-df.to_csv(os.path.join(HERE, "scan_all.csv"), index=False)
+df.to_csv(os.path.join(OUT, "scan_all.csv"), index=False)
 
 def cross(x, y, target, rising=True):
     """x where y first crosses target (linear interpolation); None if never."""
@@ -92,7 +106,7 @@ for cname, d in df.groupby("case", sort=False):
 res = pd.DataFrame(out).round(3)
 res["allowable_MW_(650C)"] = res[["P_fuel_650C", "P_interface", "P_chf"]].min(axis=1, skipna=True)
 res["allowable_MW_(600C)"] = res[["P_fuel_600C", "P_interface", "P_chf"]].min(axis=1, skipna=True)
-res.to_csv(os.path.join(HERE, "allowable_power.csv"), index=False)
+res.to_csv(os.path.join(OUT, "allowable_power.csv"), index=False)
 print("\n=== POWER AT WHICH EACH LIMIT IS REACHED (MW, channel; None = not reached up to "
       f"{POWERS[-1]} MW; a value equal to {POWERS[0]} means already exceeded at the lowest power) ===")
 print(res.to_string(index=False))
@@ -111,5 +125,5 @@ ax[1].axhline(L["min_chf_margin"], color="k", ls="--", label="CHF margin limit")
 ax[1].set_xlabel("channel power (MW)"); ax[1].set_ylabel("minimum derated CHF margin")
 ax[1].set_title("CHF margin versus channel power"); ax[1].legend(fontsize=7)
 for a in ax: a.grid(alpha=0.3)
-fig.tight_layout(); fig.savefig(os.path.join(HERE, "power_scan.png"), dpi=130)
+fig.tight_layout(); fig.savefig(os.path.join(OUT, "power_scan.png"), dpi=130)
 print("\nSaved scan_all.csv, allowable_power.csv, power_scan.png")

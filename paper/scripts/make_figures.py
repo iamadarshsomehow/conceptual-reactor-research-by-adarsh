@@ -16,7 +16,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-DATA = os.environ.get("DATA_ROOT", "/root")  # folder holding somuv4/, rbmkagain/, thermal/ (repo: data/raw)
+_REPO_RAW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "raw"))
+DATA = os.environ.get("DATA_ROOT", _REPO_RAW if os.path.isdir(_REPO_RAW) else "/root")  # holds somuv4/, rbmkagain/, thermal/
 PAPER = os.environ.get("PAPER_DIR", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIG = f"{PAPER}/figures"
 TH = f"{DATA}/thermal"
