@@ -1,74 +1,132 @@
-# Computational Synthesis of a Next Generation Reactor Core Architecture
+# A natural-uranium, graphite–heavy-water reactor lattice
 
-Student research project exploring a conceptual natural-uranium reactor core that combines nuclear-grade graphite and heavy-water moderation with light-water cooling.
+[![check](https://github.com/iamadarshsomehow/conceptual-reactor-research-by-adarsh/actions/workflows/check.yml/badge.svg)](https://github.com/iamadarshsomehow/conceptual-reactor-research-by-adarsh/actions/workflows/check.yml)
+[![Season 1 report](https://img.shields.io/badge/report-Season%201%20v1.1-1f6feb)](paper/season1/season1.pdf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## Author
+Can a reactor run on **unenriched natural uranium** with only a **small amount of heavy water**?
 
-Adarsh Hazra — 10th-grade student and nuclear-engineering enthusiast.
+This project designs and simulates a pressure-tube lattice that answers that question to first order. Each fuel
+channel holds 18 natural-uranium metal rods cooled by boiling light water at 10 MPa. The channel sits inside a
+hexagonal graphite block, and a thin annulus of heavy water (D₂O) surrounds it. The heavy water does the moderating
+work close to the fuel, where it matters most, and the cheap graphite does the rest.
 
-## Acknowledgment
+**Author:** Adarsh Hazra (concept, design, all simulations and analysis, report).
+**Co-author:** Md Sifath (STEP CAD geometry built from the author's drawings).
 
-I would like to thank Md Sifath for converting my reactor blueprints into STEP CAD geometry. After I shared the drawings and explained how the design was intended to fit together, he used his CAD skills to create the 3D model files. His work helped carry the project from paper sketches into CAD geometry for the later modelling work. Read the [full acknowledgment](docs/acknowledgments.md).
+![Graphical abstract: the final cell, its reactivity as the heavy water and coolant are removed, and the thermal margin of one channel](paper/season1/figures/fig_s1_graphical_abstract.png)
 
-## Season 1 complete
+## Read the report
 
-Season 1, everything done from the first sketch to the analysed unit cell, is written up in one report:
-**[`paper/season1/season1.pdf`](paper/season1/season1.pdf)** (60 pages; Adarsh Hazra and Md Sifath).
-It covers the 18 earlier design versions and the final cell, the full equation set, every neutronics case, the
-thermal model in three versions, the development record and the reproducibility record. Every number in it is
-traced to `paper/extracted_metrics.json`. Season 2 will redesign the lattice, rerun OpenMC and move from the
-one-dimensional channel model to three-dimensional and full-core models; see the
-[Season 2 roadmap](docs/season2-roadmap.md).
+📄 **[Season 1 report (PDF, 72 pages)](paper/season1/season1.pdf)**, revision 1, tag
+[`season-1.1`](https://github.com/iamadarshsomehow/conceptual-reactor-research-by-adarsh/releases/tag/season-1.1).
 
-## Project overview
+It is the complete record of the first phase, from the first sketch to the analysed unit cell:
 
-The study explores whether a graphite-moderated core with a smaller heavy-water inventory could support a natural-uranium fuel cycle. It examines neutronics, heavy-water removal, coolant voiding, loss-of-coolant cases, and a one-dimensional thermal-hydraulics model for a fuel channel.
+- 18 design versions, reconstructed from their DAGMC meshes and retained runs;
+- every neutronics case, with the full equation set and its uncertainty analysis;
+- the thermal-hydraulic channel model in three versions, with a sensitivity scan and a verification case;
+- the known modelling biases, estimated where the data allow;
+- the reproducibility record and the Season 2 programme.
 
-The work began with paper sketches and STEP CAD geometry. The geometry was converted through a meshing and DAGMC workflow for OpenMC simulations. Neutronics results supplied an axial power distribution to the thermal-hydraulics model. This coupling is one-way: thermal results are not fed back into OpenMC.
+## Key results
 
-## Selected results reported in the study
+| Quantity | Result |
+|---|---|
+| Infinite-lattice multiplication factor, final cell | k∞ = 1.05892 ± 0.00053 (OpenMC/DAGMC, ENDF/B-VII.1) |
+| After the two estimated input biases | k∞ ≈ 1.0485; the lattice tolerates up to about 4.6% leakage |
+| Heavy water fully drained | −11,529 ± 70 pcm (k∞ = 0.944): a strong static reactivity lever |
+| Heavy water replaced by light water | k∞ = 0.463 |
+| Coolant-void reactivity | +23.4 ± 0.8 pcm per % void; +2,432 ± 91 pcm at full void |
+| Same calculation, RBMK-type reference cell | no clear trend; at least 14 times smaller |
+| Peak fuel temperature, 0.2 MW per channel | 550 °C (0.35 m fuel length, end layers corrected) |
+| Allowable channel power | 0.176–0.285 MW, set by fuel temperature, not critical heat flux |
+| What controls the fuel temperature | gap conductance and fuel conductivity; flow-side inputs have no effect |
 
-- A reflected single-block neutronics model gave `k-infinity = 1.05892 ± 0.00053`. Applying the project's assumed 3% leakage correction gives an estimated `k-effective ≈ 1.027`. This is the project's screening estimate, not a full-core calculation or a calculated leakage result.
-- In the modeled heavy-water drain cases, `k-infinity` decreased to `0.94371 ± 0.00046` at full drain. This indicates a reactivity reduction in the model; it does not demonstrate a practical passive shutdown system.
-- The coolant void responses of the two simplified single-cell models differ. In the proposed cell, reactivity rises almost linearly with void, to `+2432 ± 91 pcm` at full void (fit: `+22.8 ± 0.6 pcm` per % void). The RBMK-type reference cell shows no trend (`-0.2 ± 0.5 pcm` per % void). At 20% void, the higher-statistics runs give `+284 ± 64 pcm` (proposed) and `+131 ± 29 pcm` (RBMK-type). The void sweep of the proposed cell used a rectangular-box variant of the model. These are fresh-fuel single-cell results; they do not establish full-core feedback behavior.
-- For the thermal-hydraulics base case (10 MPa and 0.2 MW per channel), the one-dimensional model with its original 0.40 m heated length reported a peak fuel-centre temperature of about 486 °C and a peak inner-cladding temperature of about 354 °C. The CAD fuel is 0.35 m long, and the end layers of the OpenMC power tally only partly contain fuel. Rerun at 0.35 m with that corrected (`data/derived/`), the base case reaches about 550 °C, the low-gap-conductance case about 696 °C (above the 650 °C line), and the fuel limit allows 0.176–0.285 MW per channel. These are estimates under assumed inputs, not validated reactor performance predictions.
-- Computed from the DAGMC mesh, one cell (22.3 L) holds 5.94 L of D2O (6.53 kg, including 2.5 cm D2O end plates), 0.71 L of fuel and 0.31 L of light water. That is about 32.7 kg of D2O per MW(th) at 0.2 MW per cell.
+**What this means.** The lattice reaches criticality on natural uranium with a thin margin. Draining the heavy
+water shuts it down strongly. The coolant-void reactivity, however, is clearly positive: that is the main problem a
+redesign has to solve.
 
-See [the neutronics results](neutronics/results/tables/) and [the thermal-hydraulics results](thermal_hydraulics/results/tables/) for saved tables. The RBMK-type model is a simplified reference comparison.
+These are single-cell, fresh-fuel results with one-way coupling, and they are not validated against experiments.
+They screen a concept; they are not a reactor design or a safety case.
 
-## Paper and raw data
-
-- [`paper/`](paper/) holds the research paper: `main.pdf` (v1), `main_v2_draft.pdf` (an intermediate v2 draft with the cell volume inventory, the fuel-length correction, the radial power map and other additions) and the complete Season 1 report `season1/season1.pdf`. Every number in all three is traced to `paper/extracted_metrics.json`; `make` (v2 draft) and `make season1` in `paper/` rebuild metrics, figures, audit and PDF. See [paper/README.md](paper/README.md).
-- [`data/raw/`](data/raw/) holds the retained run outputs the paper is built from: all OpenMC statepoints, `summary.h5` and `model.xml` files for the proposed and RBMK-type cells, both DAGMC `.h5m` meshes with their STEP sources, and the thermal-hydraulics case outputs, with a SHA-256 manifest. `data/raw/development/` adds the statepoints and XML inputs of the earlier design versions. See [data/raw/README.md](data/raw/README.md).
-
-## Figures
-
-![Modeled k-infinity and reactivity change as heavy water is drained, comparing the D2O-drain case with a case that also drains light water.](neutronics/results/figures/results_compare_plot.png)
-
-![Thermal-hydraulics channel profiles for the modeled base case.](thermal_hydraulics/results/figures/channel_energy_balance.png)
-
-![Maximum fuel-centre and inner-cladding temperatures across the thermal-hydraulics sensitivity cases, shown with the study's stated temperature limits.](thermal_hydraulics/results/figures/cases_comparison.png)
-
-## Repository contents
+## How the work was done
 
 ```text
-paper/                 Research paper (v1, v2 draft, Season 1 report), metrics JSON, figures, and the scripts that build them
-data/raw/              Retained OpenMC statepoints, DAGMC meshes, thermal-hydraulics outputs and earlier design runs used by the paper
-neutronics/            OpenMC model source, workflows, saved result tables, and figures
-thermal_hydraulics/    One-dimensional channel model, configuration, results, and figures
-development/           Development history, version source files, and historical STEP geometry
-docs/                  Methods, assumptions, benchmark scope, and reproducibility notes
-requirements/          Python package lists for the neutronics and thermal-hydraulics workflows
-data/derived/          Thermal-hydraulics reruns at the 0.35 m CAD fuel length (no OpenMC reruns)
-tests/                 Regression tests run by GitHub Actions on every push (no OpenMC needed)
+paper sketches ─▶ STEP CAD ─▶ CAD_to_OpenMC (STL2) ─▶ DAGMC mesh ─▶ OpenMC eigenvalue runs
+                                                                         │
+                       1-D channel model (IAPWS-IF97, Thom, Biasi) ◀─────┘ axial power shape
+                                     │
+          extract_metrics.py ─▶ extracted_metrics.json ─▶ tables, figures, numeric audit ─▶ report
 ```
 
-The development progression is summarized in [the development history](development/DEVELOPMENT_HISTORY.md).
+| | |
+|---|---|
+| Monte Carlo transport | OpenMC 0.16.1-dev8 with DAGMC, ENDF/B-VII.1 with S(α,β) for graphite, H₂O and D₂O |
+| Statistics | 54 retained statepoints, 79.7 million active neutron histories |
+| Thermal hydraulics | Python channel model: Dittus–Boelter and Thom wall temperature, drift-flux void, Biasi CHF |
+| Uncertainty | generalised least squares for the void slope, resampled 95% intervals for the drain crossings, a 361-run one-at-a-time sensitivity scan |
 
-## Reproducibility and limitations
+## Built to be checked
 
-The repository preserves source code, STEP geometry, the generated DAGMC `.h5m` meshes, the retained OpenMC statepoints and run folders (in `data/raw/`), compact result tables, and selected figures. VTK exports and `tallies.out` dumps are not included; they can be regenerated from the statepoints. The STEP-to-DAGMC conversion command was recovered from the shell history ([docs/geometry-conversion.md](docs/geometry-conversion.md)); use the committed meshes for any rerun. Exact package versions are in `requirements/*-lock.txt`. `python -m pytest tests` checks that the committed scripts reproduce the committed outputs and the paper's numbers; GitHub Actions runs it on every push.
+- **Every number is traced.** `paper/scripts/audit_numbers.py` matches all 3,246 numbers in the report, tables
+  included, against `paper/extracted_metrics.json`. `paper/season1/provenance.csv` records the source of each one.
+- **The data are frozen.** All retained run outputs are in [`data/raw/`](data/raw/), with a SHA-256 manifest.
+- **Tests run on every push.** The tests in [`tests/`](tests/) run on GitHub Actions without OpenMC. They check
+  the checksums, that the metrics regenerate exactly from the raw data, that the thermal model reproduces its
+  committed outputs and closed-form solutions, and that the numeric audit passes.
 
-This is an exploratory conceptual study, not a validated reactor design, safety analysis, engineering specification, or full-core calculation. The 3% leakage value is an assumption. Thermal-hydraulics results depend on the stated model and assumed inputs. Nothing in this repository should be used for reactor design, licensing, construction, or operation.
+## Reproduce
 
-See the [report readiness notes](docs/report-readiness.md), [reproducibility guide](docs/reproducibility.md), [neutronics benchmark scope](docs/neutronics-benchmark.md), [assumptions and limitations](docs/assumptions-and-limitations.md), and [publication scope](docs/publication-scope.md) for details.
+```bash
+pip install -r requirements/ci.txt
+python -m pytest tests
+```
+
+```bash
+cd paper && make season1   # metrics -> tables -> figures -> audit -> season1/season1.pdf (needs LaTeX)
+```
+
+Rerunning the transport calculations needs OpenMC with DAGMC and the ENDF/B-VII.1 library; see
+[docs/reproducibility.md](docs/reproducibility.md). Exact package versions are in `requirements/*-lock.txt`.
+
+## Repository map
+
+```text
+paper/                 Reports (Season 1 report, v1 paper, v2 draft), metrics JSON, and the scripts that build them
+data/raw/              Retained OpenMC statepoints, inputs, DAGMC meshes and thermal outputs, with checksums
+data/derived/          Thermal reruns, sensitivity scan, verification case and nuclear-data values (no OpenMC reruns)
+neutronics/            OpenMC model source, run workflows, result tables and figures
+thermal_hydraulics/    One-dimensional channel model, sensitivity scan, configurations and results
+development/           The 18 earlier design versions and their history
+docs/                  Methods, assumptions, benchmark scope, reproducibility and the Season 2 roadmap
+tests/                 Regression tests run by GitHub Actions
+```
+
+## What comes next: Season 2
+
+Season 2 will redesign the lattice to reduce the void coefficient and rerun OpenMC with the corrected inputs
+(natural enrichment, the thermal model's coolant density, realistic zirconium and graphite). It will also move from
+a single reflected cell to three-dimensional and full-core models. See the [Season 2 roadmap](docs/season2-roadmap.md).
+
+## Earlier versions
+
+- [`paper/main.pdf`](paper/main.pdf): the first paper (v1).
+- [`paper/main_v2_draft.pdf`](paper/main_v2_draft.pdf): an intermediate draft.
+- Tag `season-1`: the first edition of the Season 1 report.
+
+All of them are kept unchanged as a record.
+
+## Acknowledgements
+
+Thanks to Md Sifath for turning the reactor blueprints into STEP CAD geometry, which carried the project from paper
+sketches to the simulated model ([full acknowledgement](docs/acknowledgments.md)). Thanks also to Linus Torvalds for
+Linux, and to the developers of STL2, OpenMC, DAGMC, MOAB, CAD_to_OpenMC, OpenFOAM and the Python scientific stack.
+
+## Citation and licence
+
+Cite with [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). Code and data are under the
+[MIT licence](LICENSE).
+
+> This is an exploratory computational study, not a validated reactor design, safety analysis or engineering
+> specification. Nothing here should be used for reactor design, licensing, construction or operation.
