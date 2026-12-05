@@ -16,6 +16,7 @@ RUNS = [
     "data/derived/thermal_L035/cases/base",           # rerun at the 35 cm fuel length
     "data/derived/thermal_L035_endcorr/cases/base",   # plus end-layer correction
     "data/derived/thermal_map_check/L035_endcorr",    # with the retained baseline tally
+    "data/derived/thermal_verification",              # uniform power, single phase (closed-form check)
 ]
 
 

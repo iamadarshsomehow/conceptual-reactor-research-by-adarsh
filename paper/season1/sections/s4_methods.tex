@@ -22,19 +22,19 @@ The study followed the workflow of Fig.~\ref{fig:workflow}. A STEP model drawn i
 \draw[arr] (stud) -- (sp);
 \draw[arr, dashed, gray] (env.east) -- node[below, font=\footnotesize, text=gray]{cross-check} (sp.west);
 \end{tikzpicture}
-\caption{Study workflow. Solid arrows carry data; the dashed arrow marks the one-way consistency check between the temperatures assumed in OpenMC and those computed by the thermal model (no feedback).}
+\caption[Study workflow]{Study workflow. Solid arrows carry data; the dashed arrow marks the one-way consistency check between the temperatures assumed in OpenMC and those computed by the thermal model (no feedback).}
 \label{fig:workflow}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.62\textwidth]{figures/author_methodology.png}
-\caption{The project plan as drawn by the first author during the study (reproduced from the project draft). It shows the intended phases: literature review, design hypothesis, sketch, CAD, shared inputs, then parallel neutronics and thermal-hydraulic branches joined by a power map and cross-checks.}
+\caption[The first author's project plan]{The project plan as drawn by the first author during the study (reproduced from the project draft). It shows the intended phases: literature review, design hypothesis, sketch, CAD, shared inputs, then parallel neutronics and thermal-hydraulic branches joined by a power map and cross-checks.}
 \label{fig:authormethod}
 \end{figure}
 
 \subsection{Monte Carlo transport model}\label{sec:nmethods}
-Transport calculations used OpenMC~0.16.1-dev8 built with DAGMC~\citep{romano2015} and the ENDF/B-VII.1 library~\citep{chadwick2011}, with $S(\alpha,\beta)$ tables for graphite, H in H$_2$O and D in D$_2$O. Temperatures between library points were taken from the nearest library temperature. The hexagonal cell was bounded by a reflective hexagonal prism coincident with the block (edge \SI{14.65}{\centi\metre}) and by reflective planes at both ends. This represents an infinite lattice of identical cells, so the result is $\kinf$ for fresh fuel with no control rods, structures outside the cell, burnup or fission products.
+Transport calculations used OpenMC~0.16.1-dev8 built with DAGMC~\citep{romano2015} and the ENDF/B-VII.1 library~\citep{chadwick2011}, with $S(\alpha,\beta)$ tables for graphite, H in H$_2$O and D in D$_2$O. Cross-sections at temperatures between library points were interpolated between the two nearest library temperatures (OpenMC's \texttt{interpolation} method) in all 27 case inputs of the final cell, the box model and the RBMK-type cell; only the design versions of Section~\ref{sec:evolution} and the exploratory run of Appendix~\ref{app:devrecord} used the nearest library temperature. The hexagonal cell was bounded by a reflective hexagonal prism coincident with the block (edge \SI{14.65}{\centi\metre}) and by reflective planes at both ends. This represents an infinite lattice of identical cells, so the result is $\kinf$ for fresh fuel with no control rods, structures outside the cell, burnup or fission products.
 
 Every run analysed in the main model used 60 batches, of which the first 15 were inactive, with 50{,}000 neutrons per batch ($2.25\times10^{6}$ active histories). The initial source was a \SI{2}{\mega\electronvolt} isotropic point at the cell centre, and the random-number seed was OpenMC's default (1). These settings were read from the statepoints themselves. Each run took between \SI{34.9}{\minute} and \SI{45.4}{\minute} on an 8-core laptop processor, about 1,431 histories per second including inactive batches.
 
@@ -62,6 +62,7 @@ The amount of fuel removed at which $\kinf$ or $\keff$ falls to one is found by 
 f_{c} = f_a + \frac{k_a - k_c}{k_a-k_b}\,(f_b - f_a),\qquad k_c \in \{1,\ 1/(1-L)\}.
 \label{eq:crossing}
 \end{equation}
+The statistical uncertainty of each crossing was estimated by resampling: every run's $k$ was redrawn $10^4$ times from a normal distribution with its mean and $\sigma_k$ (fixed seed; the 0\% run, shared by the drain and LOCA series, was drawn once per sample for both), and Eq.~\eqref{eq:crossing} was applied to each sample. The 2.5th and 97.5th percentiles give a 95\% interval. The interval does not include the error of interpolating linearly between points \SI{25}{\percent} apart; that error was estimated separately by repeating the interpolation with a quadratic through the bracketing points and the nearer outer neighbour.
 
 \paragraph{Source convergence.} Convergence of the fission source was monitored with the Shannon entropy of the source sites on an $8\times8\times8$ mesh covering the cell~\citep{brown2006},
 \begin{equation}
@@ -82,7 +83,14 @@ was computed for the baseline as a check.
 b = \frac{\sum_i w_i x_i \Delta\rho_i}{\sum_i w_i x_i^2},\qquad \sigma_b = \Big(\sum_i w_i x_i^2\Big)^{-1/2}.
 \label{eq:slope}
 \end{equation}
-The points share one reference run, so their errors are correlated and $\sigma_b$ is indicative only.
+All points share one reference run, so their errors are correlated: a fluctuation of $k_0$ shifts every $\Delta\rho_i$ by the same amount. The preferred estimate is therefore the generalised least-squares (GLS) slope through the origin~\citep{cowan1998},
+\begin{equation}
+b_{\mathrm{GLS}} = \frac{\mathbf{x}^{\mathsf T}C^{-1}\boldsymbol{\Delta\rho}}{\mathbf{x}^{\mathsf T}C^{-1}\mathbf{x}},\qquad
+\sigma_{b} = \big(\mathbf{x}^{\mathsf T}C^{-1}\mathbf{x}\big)^{-1/2},\qquad
+C_{ij} = s_i^2\,\delta_{ij} + s_0^2,\quad s_i = \frac{10^5\sigma_{k_i}}{k_i^2},\quad s_0 = \frac{10^5\sigma_{k_0}}{k_0^2},
+\label{eq:gls}
+\end{equation}
+with $\Delta\rho_i = (1/k_0 - 1/k_i)\times10^5$. Its $\chi^2 = \mathbf{r}^{\mathsf T}C^{-1}\mathbf{r}$, with $\mathbf{r}$ the residuals, tests whether a straight line describes the points. Equation~\eqref{eq:slope} is kept for comparison with the earlier versions of this work.
 
 \paragraph{Mesh tallies.} Flux and kappa-fission (recoverable fission energy) were tallied on regular meshes. The mean and standard deviation of each bin follow from the accumulated sum $S_1$ and sum of squares $S_2$ over the $n$ realisations,
 \begin{equation}
@@ -207,10 +215,26 @@ P_{\mathrm{lim}} = P_a + \frac{T_{\mathrm{lim}} - T_{\max}(P_a)}{T_{\max}(P_b)-T
 
 \paragraph{Sensitivity cases.} Sensitivity cases cover $h_{\mathrm{gap}} = 10{,}000$ and \SI{5000}{\watt\per\metre\squared\per\kelvin}, a hot channel (power $\times1.2$ at unchanged flow), a chopped-cosine axial shape (peak/mean $\pi/2$), the cosine shape combined with the hot channel, and 100 axial nodes.
 
+\paragraph{One-at-a-time sensitivity.} To rank the assumptions, the corrected \SI{0.35}{\metre} model (Section~\ref{sec:th035}) was rerun with each of ten inputs set in turn to a low and a high value, all others at their base values (\texttt{thermal\_hydraulics/src/tornado.py}). The ranges are: $h_{\mathrm{gap}}$ 5,000 and \SI{25000}{\watt\per\metre\squared\per\kelvin}; $k_f$ and $k_c$ $\pm25\%$, which brackets handbook values for uranium metal and zirconium alloys at these temperatures~\citep{holden1958,matpro1979}; the heat share kept by the coolant, 0.8 and 1.0; the exit quality, 0.03 and 0.12; the inlet temperature, 60 and \SI{280}{\celsius} (the latter close to the feedwater-mixed inlet of a boiling-water reactor~\citep{todreas2012}); the pressure, 7 and \SI{12}{\mega\pascal}; the CHF derating factor, 0.4 and 0.7; the hot-channel factor 1.2; and the cosine shape. For each setting the channel power was scanned from 0.05 to \SI{0.50}{\mega\watt} in steps of \SI{0.025}{\mega\watt}, and the peak temperatures and CHF ratio at \SI{0.2}{\mega\watt} and the allowable powers (Eq.~\ref{eq:allowable}) were recorded: 19 settings and 361 runs in all.
+
+\paragraph{Verification.} The implementation was checked against closed-form solutions in a case built for the purpose: uniform axial power, \SI{0.05}{\mega\watt}, all heat to the coolant and a target exit quality of $-0.6$, so that the outlet is subcooled and every node is in single-phase convection. In that case the enthalpy rises linearly, the bulk temperature follows from IAPWS-IF97 at that enthalpy, the wall coefficient is Eq.~\eqref{eq:db} evaluated at the bulk state, and the conduction steps of Eq.~\eqref{eq:conduction} are constant along the channel. The comparison is in Appendix~\ref{app:thverif}. It verifies that the code solves its stated equations; it does not validate the correlations.
+
+\paragraph{Bias estimates.} Two modelling biases of the OpenMC inputs were given first-order signed estimates. (i) The OpenMC coolant is saturated liquid ($\rho_f$) along the whole channel, whereas the thermal model gives a mean mixture density $\bar\rho_m$ over its 50 nodes. The equivalent void fraction and reactivity change are
+\begin{equation}
+\alpha_{\mathrm{eq}} = \frac{\rho_f-\bar\rho_m}{\rho_f-\rho_g},\qquad \Delta\rho_{\mathrm{cool}} \approx b_{\mathrm{GLS}}\,\alpha_{\mathrm{eq}},
+\label{eq:aeq}
+\end{equation}
+a linear extrapolation of the void slope to negative void (water denser than saturated liquid). (ii) The fuel holds 0.73 at.\% $^{235}$U, whereas natural uranium holds 0.720 at.\%~\citep{meija2016}. In the four-factor picture the thermal reproduction factor $\eta = \nu\Sigma_f/\Sigma_a^{\mathrm{fuel}}$ depends on the $^{235}$U atom fraction $a$ as
+\begin{equation}
+\eta \propto \frac{a}{\sigma_{a,5}\,a + \sigma_{a,8}(1-a)},\qquad \frac{\partial\ln\eta}{\partial\ln a} = \frac{\sigma_{a,8}(1-a)}{\sigma_{a,5}a+\sigma_{a,8}(1-a)},
+\label{eq:eta}
+\end{equation}
+with the 2200~m/s absorption cross-sections read from the same ENDF/B-VII.1 library~\citep{stacey2007}. Only $\eta$ was varied; the thermal utilisation also rises slightly with $a$, so the estimate is a lower bound on the size of the effect.
+
 \subsection{Status of inputs}
 \begin{table}[h]
 \centering\small
-\caption{Status of the inputs and outputs that most affect the conclusions.}
+\caption[Status of inputs and outputs]{Status of the inputs and outputs that most affect the conclusions.}
 \label{tab:status}
 \begin{tabular}{@{}p{0.55\textwidth}p{0.38\textwidth}@{}}
 \toprule

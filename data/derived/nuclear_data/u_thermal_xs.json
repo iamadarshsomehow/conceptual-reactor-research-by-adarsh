@@ -1,0 +1,19 @@
+{
+ "library": "ENDF/B-VII.1 (OpenMC HDF5)",
+ "energy_eV": 0.0253,
+ "temperature": "294K",
+ "nuclides": {
+  "U235": {
+   "elastic_b": 15.11533,
+   "fission_b": 584.8969,
+   "capture_b": 98.66460000000001,
+   "absorption_b": 683.5615
+  },
+  "U238": {
+   "elastic_b": 9.299405,
+   "fission_b": 1.679562e-05,
+   "capture_b": 2.682805,
+   "absorption_b": 2.6828217956200002
+  }
+ }
+}

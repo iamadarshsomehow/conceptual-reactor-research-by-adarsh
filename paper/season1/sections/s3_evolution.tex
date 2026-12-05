@@ -8,12 +8,12 @@ Table~\ref{tab:history} lists every version with its boundary condition, its fue
 
 \begin{table}[t]
 \centering\small
-\caption{Design versions in the order in which they were run, from the retained inputs and statepoints. Fuel: form, density in \si{\gram\per\centi\metre\cubed} and temperature as defined in the input (``UO$_2$'' means O16 at twice the uranium atom fraction). $S(\alpha,\beta)$: thermal-scattering data used for bound H, D and C. Settings: batches/inactive/neutrons per batch of the last statepoint. Uncertainties are $1\sigma$, statistical.}
+\caption[Design versions in the order run]{Design versions in the order in which they were run, from the retained inputs and statepoints. Fuel: form, density in \si{\gram\per\centi\metre\cubed} and temperature as defined in the input (``UO$_2$'' means O16 at twice the uranium atom fraction). $S(\alpha,\beta)$: thermal-scattering data used for bound H, D and C. Settings: batches/inactive/neutrons per batch of the last statepoint. Uncertainties are $1\sigma$, statistical. Changes from the previous version: width and height of the bounding box in cm, and volumes of \DtwoO{}, graphite (C) and \HtwoO{} per unit fuel volume, from the DAGMC facets; run times are in Table~\ref{tab:runs}.}
 \label{tab:history}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}llllcccr@{}}
+\begin{tabular}{@{}llllccc>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \toprule
-Version & Run & Boundary & Fuel in the input & $S(\alpha,\beta)$ & Settings & $k$ & Time (min) \\
+Version & Run & Boundary & Fuel in the input & $S(\alpha,\beta)$ & Settings & $k$ & What changed from the previous version \\
 \midrule
 \tabinput{tables/design_history}
 \bottomrule
@@ -24,14 +24,14 @@ Version & Run & Boundary & Fuel in the input & $S(\alpha,\beta)$ & Settings & $k
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_design_k.pdf}
-\caption{Multiplication factor of every design version. (a) All versions in the order run. Open circles: bare modules with vacuum boundaries, whose $k$ is dominated by leakage; squares: reflective boundaries ($\kinf$); star: final hexagonal cell; crosses: versions whose statepoint was not kept. (b) The reflective series on an expanded scale. The dashed line is the $\kinf$ at which the screening estimate $\kinf(1-L)$ with $L=0.03$ equals one. Error bars are $1\sigma$.}
+\caption[Multiplication factor of every design version]{Multiplication factor of every design version. (a) All versions in the order run. Open circles: bare modules with vacuum boundaries, whose $k$ is dominated by leakage; squares: reflective boundaries ($\kinf$); star: final hexagonal cell; crosses: versions whose statepoint was not kept. (b) The reflective series on an expanded scale. The dashed line is the $\kinf$ at which the screening estimate $\kinf(1-L)$ with $L=0.03$ equals one. Error bars are $1\sigma$.}
 \label{fig:designk}
 \end{figure}
 
 \subsection{Geometry of the versions}
 Figures~\ref{fig:galleryxy} and~\ref{fig:galleryxz} show a horizontal section at mid-height and a vertical section through the axis of every version, reconstructed from its DAGMC mesh with the method of Section~\ref{sec:geomethods}. Appendix~\ref{app:design} lists the bounding box, the number of volumes and fuel rods, and the moderator-to-fuel volume ratios of each. The sequence falls into five families.
 
-\paragraph{The first test (test).} A cylinder of natural-uranium metal (\SI{19.1}{\gram\per\centi\metre\cubed}) in a graphite block \SI{1000}{\centi\metre} square and \SI{200}{\centi\metre} high, two volumes in all. It was a test of the OpenMC--DAGMC chain, run with 10 batches of 1,000 neutrons (Appendix~\ref{app:devrecord}).
+\paragraph{The first test (test).} A natural-uranium metal cylinder \SI{3.0}{\metre} across (\SI{19.1}{\gram\per\centi\metre\cubed}, about \SI{270}{\tonne} of uranium) at the centre of a graphite cylinder \SI{10.0}{\metre} across, both \SI{2.0}{\metre} high: two volumes in all. It was a test of the OpenMC--DAGMC chain, run with 10 batches of 1,000 neutrons (Appendix~\ref{app:devrecord}).
 
 \paragraph{Multi-channel modules (v1, v2).} v1 is a module of three hexagonal graphite blocks, each holding one 18-rod channel and three \DtwoO{} tubes, inside a helium-filled vessel with a BeO reflector ring: 154 volumes and 54 fuel rods in a body \SI{91.8}{\centi\metre} across. v2 reduces this to one 18-rod channel surrounded by three \DtwoO{} tubes in a single hexagonal graphite block.
 
@@ -39,19 +39,19 @@ Figures~\ref{fig:galleryxy} and~\ref{fig:galleryxz} show a horizontal section at
 
 \paragraph{The v10 family (v10, v10-2, v10-m, v10+, x, v10-3).} v10 is a \SI{23.6}{\centi\metre} hexagon without end plates. v10-2, v10-m, v10+ and x add graphite end plates and vary the hexagon between \SI{22.8}{\centi\metre} and \SI{26.2}{\centi\metre} across flats. v10-3 has exactly the outer dimensions of the final cell (\SI{25.37}{\centi\metre} by \SI{40.0}{\centi\metre}), with \DtwoO{} end plates; its input also tries a beryllium carrier rod and a silicon-carbide pressure tube.
 
-\paragraph{The final cell (somuv4).} Same dimensions as v10-3, with zirconium tubes, a graphite carrier rod and, in the transport model, uranium metal at \SI{19.05}{\gram\per\centi\metre\cubed} instead of the oxide used in every earlier input.
+\paragraph{The final cell (somuv4).} Same dimensions as v10-3, with zirconium tubes, a graphite carrier rod and, in the transport model, uranium metal at \SI{19.05}{\gram\per\centi\metre\cubed} instead of the oxide used in every input from v1 to v10-3 (only the first test model had metal fuel).
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_gallery_xy.pdf}
-\caption{Horizontal section at mid-height of every design version, the final cell and the RBMK-type reference cell, reconstructed from the facets of each DAGMC mesh. Panels are at different scales; each has its own scale bar. ``Reflector'' is graphite (v8, v10 family) or BeO (v1); ``unassigned CAD part'' is a part that carried a non-material name in the STEP file and was given zirconium in the input.}
+\caption[Horizontal sections of every design version]{Horizontal section at mid-height of every design version, the final cell and the RBMK-type reference cell, reconstructed from the facets of each DAGMC mesh. Panels are at different scales; each has its own scale bar. ``Reflector'' is graphite (v8, v10 family) or BeO (v1); ``unassigned CAD part'' is a part that carried a non-material name in the STEP file and was given zirconium in the input.}
 \label{fig:galleryxy}
 \end{figure}
 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_gallery_xz.pdf}
-\caption{Vertical ($x$--$z$) section through the axis of every design version, as in Fig.~\ref{fig:galleryxy}. The test model is a flat slab \SI{1000}{\centi\metre} wide. Graphite or \DtwoO{} end plates appear from v10-2 onwards.}
+\caption[Vertical sections of every design version]{Vertical ($x$--$z$) section through the axis of every design version, as in Fig.~\ref{fig:galleryxy}. The test model, a cylinder \SI{10.0}{\metre} across and \SI{2.0}{\metre} high, appears as a flat slab. Graphite or \DtwoO{} end plates appear from v10-2 onwards.}
 \label{fig:galleryxz}
 \end{figure}
 
@@ -61,16 +61,16 @@ Figure~\ref{fig:ratios} follows the three volume ratios that matter most for the
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_design_ratios.pdf}
-\caption{Moderator and coolant volume per unit fuel volume in each design version, from the DAGMC facets. The graphite ratio includes the graphite (or BeO) reflector where present; v8.5 has no graphite.}
+\caption[Moderator and coolant ratios of the design versions]{Moderator and coolant volume per unit fuel volume in each design version, from the DAGMC facets. The graphite ratio includes the graphite (or BeO) reflector where present; v8.5 has no graphite.}
 \label{fig:ratios}
 \end{figure}
 
 \subsection{Multiplication factors}
-\paragraph{Bare modules.} The bare modules (open circles in Fig.~\ref{fig:designk}a) never came close to criticality. v1 to v12 gave $k$ between 0.047 (v8.5, the bare \DtwoO{} cylinder) and 0.150 (v8, the block inside a thick graphite reflector); the test model reached 0.381 only because its graphite block is ten metres wide. These numbers say little about the lattice. A bare block a few tens of centimetres across is small compared with the distance a neutron travels in graphite while it slows down and diffuses, so most neutrons escape; that is why the reflector of v8 helped most. In addition, none of these runs used $S(\alpha,\beta)$ data, so bound hydrogen, deuterium and carbon were treated as free atoms, and most used an oxide fuel at densities (\SI{20}{\gram\per\centi\metre\cubed} in v5 to v7, v11 and v12) above the theoretical density of UO$_2$.
+\paragraph{Bare modules.} The bare modules (open circles in Fig.~\ref{fig:designk}a) never came close to criticality. v1 to v12 gave $k$ between 0.047 (v8.5, the bare \DtwoO{} cylinder) and 0.150 (v8, the block inside a thick graphite reflector); the test model reached 0.381 only because it is enormous: \SI{270}{\tonne} of uranium in a graphite cylinder \SI{10.0}{\metre} across. These numbers say little about the lattice. A bare block a few tens of centimetres across is small compared with the distance a neutron travels in graphite while it slows down and diffuses, so most neutrons escape; that is why the reflector of v8 helped most. In addition, none of these runs used $S(\alpha,\beta)$ data, so bound hydrogen, deuterium and carbon were treated as free atoms, and all of them used oxide fuel, five (v5 to v7, v11 and v12) at \SI{20}{\gram\per\centi\metre\cubed}, above the theoretical density of UO$_2$.
 
 \paragraph{The change of method.} The v10 run of 27~September changed the method: the same kind of single channel was bounded by reflective surfaces, and $S(\alpha,\beta)$ data for graphite, H in H$_2$O and D in D$_2$O were used. Its $\kinf = \num{0.99762 \pm 0.00077}$ is the first value close to one. From then on, criticality was judged by the screening estimate $\keff \approx \kinf(1-L)$ with an assumed leakage $L = 0.03$ (Section~\ref{sec:nmethods}), which requires $\kinf$ above $1/0.97$ (dashed line in Fig.~\ref{fig:designk}b). This is the decision recorded in the project's development history: rather than model a finite core, analyse one module with reflective boundaries and apply a 3\% leakage correction. It made the problem tractable on a laptop, but it replaced a calculated leakage by an assumed one; Section~\ref{sec:season2} returns to this.
 
-\paragraph{Reflective series.} The reflective versions rose steadily: v10-2 (graphite end plates) gave \num{1.01033 \pm 0.00137}, v10+ (wider hexagon) \num{1.01656 \pm 0.00107} and v10-3 (final dimensions) \num{1.02734 \pm 0.00145}, still below the $1/0.97$ line. The final cell, with uranium metal and the material set of Table~\ref{tab:materials}, gave $\kinf = \num{1.05892 \pm 0.00053}$, \SI{5803}{\pcm} above v10. The step from v10-3 to the final cell combines several changes (oxide to metal fuel, zirconium instead of silicon-carbide tubes, graphite instead of beryllium carrier, graphite at \SI{700}{\kelvin}, fuel at \SI{900}{\kelvin}) whose separate effects were not run. v10-3 also kept four statepoints from runs with 10,000 neutrons per batch: \num{1.03221 \pm 0.00234} (20 batches), \num{1.02760 \pm 0.00222} (25), \num{1.02942 \pm 0.00183} (30) and \num{1.02734 \pm 0.00145} (40). They agree within their uncertainties; the spread illustrates why the final runs used 50,000 neutrons per batch.
+\paragraph{Reflective series.} The reflective versions rose steadily: v10-2 (graphite end plates) gave \num{1.01033 \pm 0.00137}, v10+ (wider hexagon) \num{1.01656 \pm 0.00107} and v10-3 (final dimensions) \num{1.02734 \pm 0.00145}, still below the $1/0.97$ line. All six reflective versions still used oxide fuel at \SI{20}{\gram\per\centi\metre\cubed}, above the theoretical density of UO$_2$. The final cell, with uranium metal and the material set of Table~\ref{tab:materials}, gave $\kinf = \num{1.05892 \pm 0.00053}$, \SI{5803}{\pcm} above v10. The step from v10-3 to the final cell combines several changes (oxide to metal fuel, zirconium instead of silicon-carbide tubes, graphite instead of beryllium carrier, graphite at \SI{700}{\kelvin}, fuel at \SI{900}{\kelvin}) whose separate effects were not run. v10-3 also kept four statepoints from runs with 10,000 neutrons per batch: \num{1.03221 \pm 0.00234} (20 batches), \num{1.02760 \pm 0.00222} (25), \num{1.02942 \pm 0.00183} (30) and \num{1.02734 \pm 0.00145} (40). They agree within their uncertainties; the spread illustrates why the final runs used 50,000 neutrons per batch.
 
 \subsection{Flux shapes}
 Each version also kept one regular-mesh flux tally. Figure~\ref{fig:devflux} shows, for every version with a statepoint, the flux in the axial layer of highest flux, normalised to its maximum. The two phases look entirely different. In the bare modules the flux is sharply peaked in the middle of the module: the mid-plane flux at the centre of the mesh is 3.44 (v1) to 9.13 (v12) times its mean over the mesh, 50.66 times for the small bare \DtwoO{} cylinder of v8.5, and the flux in the end layers is only 0.049 (v8) to 0.326 (v3) of the peak layer. This is the signature of leakage. In the reflective versions the flux is nearly flat: the centre-to-mean ratio is between 0.83 and 1.01, the end layers carry at least 0.994 of the peak, and the flux shows the shallow depression in the fuel bundle that is expected in a lattice where neutrons are thermalised in the moderator and absorbed in the fuel (Section~\ref{sec:fluxmaps}).
@@ -78,7 +78,7 @@ Each version also kept one regular-mesh flux tally. Figure~\ref{fig:devflux} sho
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_dev_flux.pdf}
-\caption{Flux in the axial layer of highest flux of each version's mesh tally, normalised to the maximum of that panel. ``vac.'': vacuum boundary; ``refl.'': reflective boundary. The final panel is the box-model baseline of the final cell. Mesh resolutions differ ($10^3$ to $100^3$ cells); the test model's mesh covers only one quarter of its block, next to the uranium cylinder, with 10 batches of 1,000 neutrons.}
+\caption[Flux maps of the design versions]{Flux in the axial layer of highest flux of each version's mesh tally, normalised to the maximum of that panel. ``vac.'': vacuum boundary; ``refl.'': reflective boundary. The final panel is the box-model baseline of the final cell. Mesh resolutions differ ($10^3$ to $100^3$ cells); the test model's mesh covers one quadrant of its central uranium cylinder (\SIrange{0}{150}{\centi\metre} in $x$ and $y$), with 10 batches of 1,000 neutrons.}
 \label{fig:devflux}
 \end{figure}
 

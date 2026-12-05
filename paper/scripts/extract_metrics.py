@@ -896,6 +896,276 @@ if os.path.exists(_sc):
         version=int(_re.search(r"Version:\s+(\d+)", _t_).group(1)), triangles=int(_re.search(r"Triangles\s+:\s+(\d+)", _t_).group(1)),
         vertices=int(_re.search(r"Vertices\s+:\s+(\d+)", _t_).group(1)), bbox_lo_m=_bb[:3], bbox_hi_m=_bb[3:],
         bbox_cm=[100 * (b - a) for a, b in zip(_bb[:3], _bb[3:])], log_complete="Mesh is" in _t_ or "Surface is" in _t_)
+
+# ---- Season 1.1: temperature treatment of every case input
+_tmc = {}
+for q in sorted(glob.glob(f"{ROOT}/*/model.xml") + glob.glob(f"{RB}/*/model.xml")):
+    _st = _xml(os.path.dirname(q), "settings")
+    _tmc[os.path.relpath(os.path.dirname(q), DATA)] = _st.findtext("temperature_method") if _st is not None else None
+S1["model_settings"] = dict(
+    temperature_method_cases=_tmc, n_case_inputs=len(_tmc),
+    n_case_inputs_interpolation=sum(v == "interpolation" for v in _tmc.values()),
+    temperature_method_development={r["label"]: r["temperature_method"] for r in hist},
+    temperature_method_exploratory=_xml(ROOT, "settings").findtext("temperature_method"))
+
+# ---- Season 1.1: dimensions of the first test model (two coaxial cylinders of the same height)
+_tg = next(r for r in hist if r["label"] == "test")
+_tgg, _tgf = _tg["geometry"], _tg["fuel"]
+_tH = _tgg["bbox_cm"][2]
+S1["design_history"]["test_model"] = dict(
+    height_m=_tH / 100, outer_diameter_m=2 * sqrt(_tgg["total_cm3"] / (np.pi * _tH)) / 100,
+    u_diameter_m=2 * sqrt(_tgg["fuel_cm3"] / (np.pi * _tH)) / 100, u_volume_m3=_tgg["fuel_cm3"] / 1e6,
+    u_mass_t=_tgg["fuel_cm3"] * _tgf["density_g_cm3"] / 1e6, u_density_g_cm3=_tgf["density_g_cm3"],
+    u235_atom_pct=100 * _tgf["u235_atom_fraction"],
+    mesh_lower_left_cm=_tg["flux_shape"]["lower_left_cm"], mesh_upper_right_cm=_tg["flux_shape"]["upper_right_cm"])
+
+# ---- Season 1.1: natural uranium (IUPAC 2013 isotopic composition, Meija et al. 2016), for the enrichment check
+_NAT = {"U234": 0.000054, "U235": 0.007204, "U238": 0.992742}
+_AW = {"U234": 234.040952, "U235": 235.043930, "U238": 238.050788}
+S1["natural_uranium"] = dict(
+    u235_atom_pct=100 * _NAT["U235"],
+    u235_wt_pct=100 * _NAT["U235"] * _AW["U235"] / sum(_NAT[k] * _AW[k] for k in _NAT))
+
+
+# ---- Season 1.1: void slope by generalised least squares (the shared 0 % reference makes the points correlated)
+def gls_slope0(xs, ks, sds, k0, sd0):
+    """Slope through the origin of drho_i = (1/k0 - 1/k_i) 1e5 against x_i, with covariance
+    C_ij = s_i^2 delta_ij + s0^2 (s_i = 1e5 sd_i/k_i^2, s0 = 1e5 sd0/k0^2). Returns slope, sd, chi2, dof."""
+    x = np.asarray(xs, float)
+    y = np.array([(1 / k0 - 1 / k) * 1e5 for k in ks])
+    s = np.array([1e5 * e / k ** 2 for k, e in zip(ks, sds)])
+    C = np.diag(s ** 2) + (1e5 * sd0 / k0 ** 2) ** 2
+    Ci = np.linalg.inv(C)
+    var = 1 / (x @ Ci @ x)
+    b_ = var * (x @ Ci @ y)
+    r_ = y - b_ * x
+    return float(b_), float(sqrt(var)), float(r_ @ Ci @ r_), len(x) - 1
+
+
+def _chi2_diag(xs, ys, es, b_):
+    return float(sum(((y - b_ * x) / e) ** 2 for x, y, e in zip(xs, ys, es)))
+
+
+_vs = M["box_model"]["void_sweep"]
+_bh = M["box_model"]["baseline_hi"]
+_g1 = gls_slope0([r["void_pct"] for r in _vs], [r["k"] for r in _vs], [r["sd"] for r in _vs], _bh["k"], _bh["sd"])
+_rq = M["rbmk"]["quick_sweep"]
+_g2 = gls_slope0([r["void_pct"] for r in _rq[1:]], [r["k"] for r in _rq[1:]], [r["sd"] for r in _rq[1:]],
+                 _rq[0]["k"], _rq[0]["sd"])
+_vc = M["void_coefficients"]
+S1["void_slope_gls"] = dict(
+    proposed_pcm_per_pct_void=_g1[0], proposed_err=_g1[1], proposed_chi2=_g1[2], proposed_dof=_g1[3],
+    proposed_chi2_diag=_chi2_diag([r["void_pct"] for r in _vs], [r["drho_vs_hi_baseline_pcm"] for r in _vs],
+                                  [r["err_vs_hi_baseline_pcm"] for r in _vs], _vc["proposed_pcm_per_pct_void"]),
+    rbmk_pcm_per_pct_void=_g2[0], rbmk_err=_g2[1], rbmk_chi2=_g2[2], rbmk_dof=_g2[3],
+    proposed_err_ratio_gls_over_wls=_g1[1] / _vc["proposed_pcm_per_pct_void_err"],
+    proposed_diff_gls_minus_wls=_g1[0] - _vc["proposed_pcm_per_pct_void"],
+    proposed_full_void_gls_pcm=100 * _g1[0], proposed_full_void_gls_err=100 * _g1[1],
+    proposed_chi2_p=float(np.exp(-_g1[2] / 2) * (1 + _g1[2] / 2)) if _g1[3] == 4 else None,  # chi2 survival, 4 dof
+    rbmk_chi2_p=float(np.exp(-_g2[2] / 2) * (1 + _g2[2] / 2)) if _g2[3] == 4 else None,
+    rbmk_err_scaled=_g2[1] * sqrt(_g2[2] / _g2[3]), rbmk_slope_over_err=abs(_g2[0]) / _g2[1],
+    rbmk_slope_over_err_scaled=abs(_g2[0]) / (_g2[1] * sqrt(_g2[2] / _g2[3])),
+    rbmk_max_abs_drho_pcm=_vc["rbmk_max_abs_drho_pcm"],
+    full_void_ratio_proposed_over_rbmk_max=_vc["proposed_full_void_pcm"] / _vc["rbmk_max_abs_drho_pcm"])
+
+# ---- Season 1.1: statistical intervals of the three crossings, by resampling the run k values
+_rng = np.random.default_rng(20261205)
+_NS = 10000
+
+
+def _cross_lin(xs, ys, target):
+    """First downward crossing of ys through target, linear in x; nan when none."""
+    for i in range(len(xs) - 1):
+        if ys[i] >= target > ys[i + 1]:
+            return xs[i] + (ys[i] - target) / (ys[i] - ys[i + 1]) * (xs[i + 1] - xs[i])
+    return float("nan")
+
+
+def _cross_quad(xs, ys, target):
+    """Same crossing from a quadratic through the bracketing pair and its nearer outer neighbour."""
+    for i in range(len(xs) - 1):
+        if ys[i] >= target > ys[i + 1]:
+            j = [i - 1, i, i + 1] if i + 2 >= len(xs) else [i, i + 1, i + 2]
+            c = np.polyfit([xs[q] for q in j], [ys[q] - target for q in j], 2)
+            rts = [r.real for r in np.roots(c) if abs(r.imag) < 1e-12 and xs[i] <= r.real <= xs[i + 1]]
+            return float(rts[0]) if rts else float("nan")
+    return float("nan")
+
+
+_dr, _lc = M["drain_hex"], M["loca_hex"]
+_lev = [r["level_pct"] for r in _dr]
+_kd = np.array([r["k"] for r in _dr]); _sd_d = np.array([r["sd"] for r in _dr])
+_kl = np.array([r["k"] for r in _lc]); _sd_l = np.array([r["sd"] for r in _lc])
+_samples = {"drain_keff1_3pct": [], "drain_kinf1": [], "loca_keff1_3pct": [], "loca_kinf1": [], "coolant_sign": []}
+for _ in range(_NS):
+    z0 = _rng.standard_normal()
+    kd = _kd + _sd_d * np.r_[z0, _rng.standard_normal(len(_kd) - 1)]
+    kl = _kl + _sd_l * np.r_[z0, _rng.standard_normal(len(_kl) - 1)]  # the 0 % run is shared by both series
+    _samples["drain_keff1_3pct"].append(_cross_lin(_lev, kd, kc))
+    _samples["drain_kinf1"].append(_cross_lin(_lev, kd, 1.0))
+    _samples["loca_keff1_3pct"].append(_cross_lin(_lev, kl, kc))
+    _samples["loca_kinf1"].append(_cross_lin(_lev, kl, 1.0))
+    diff = (1 / kd - 1 / kl) * 1e5  # LOCA minus drain at equal drained fraction
+    _samples["coolant_sign"].append(_cross_lin(_lev[1:], diff[1:], 0.0))
+_ci = {}
+for k_, v_ in _samples.items():
+    a_ = np.asarray(v_)
+    a_ = a_[np.isfinite(a_)]
+    _ci[k_] = dict(n=int(a_.size), mean=float(a_.mean()), sd=float(a_.std(ddof=1)),
+                   p2_5=float(np.percentile(a_, 2.5)), p97_5=float(np.percentile(a_, 97.5)))
+_sgn, _kin = np.asarray(_samples["coolant_sign"]), np.asarray(_samples["drain_kinf1"])
+_ok = np.isfinite(_sgn) & np.isfinite(_kin)
+_diff_lm = [r["diff_pcm"] for r in M["loca_minus_drain_pcm"]]
+S1["crossing_intervals"] = dict(
+    n_samples=_NS, seed=20261205, intervals=_ci,
+    point=dict(drain_keff1_3pct=M["drain_hex_crossing_pct_3pct_leakage"], drain_kinf1=M["drain_hex_crossing_pct_kinf1"],
+               loca_keff1_3pct=M["loca_hex_crossing_pct_3pct_leakage"], loca_kinf1=M["loca_hex_crossing_pct_kinf1"],
+               coolant_sign=M["loca_minus_drain_zero_crossing_pct"]),
+    quadratic=dict(drain_keff1_3pct=_cross_quad(_lev, _kd, kc), drain_kinf1=_cross_quad(_lev, _kd, 1.0),
+                   loca_keff1_3pct=_cross_quad(_lev, _kl, kc), loca_kinf1=_cross_quad(_lev, _kl, 1.0),
+                   coolant_sign=_cross_quad(_lev[1:], _diff_lm, 0.0)),
+    p_coolant_sign_after_kinf1=float(np.mean(_sgn[_ok] > _kin[_ok])),
+    sign_minus_kinf1_mean=float(np.mean(_sgn[_ok] - _kin[_ok])), sign_minus_kinf1_sd=float(np.std(_sgn[_ok] - _kin[_ok], ddof=1)),
+    coolant_effect_at_25_over_sd=_diff_lm[0] / M["loca_minus_drain_pcm"][0]["err_pcm"],
+    coolant_effect_at_50_over_sd=_diff_lm[1] / M["loca_minus_drain_pcm"][1]["err_pcm"])
+S1["crossing_intervals"]["quadratic_minus_linear_max_abs"] = max(
+    abs(S1["crossing_intervals"]["quadratic"][q] - S1["crossing_intervals"]["point"][q]) for q in S1["crossing_intervals"]["point"])
+
+# ---- Season 1.1: signed estimates of two biases in k_inf (first order; see the bias table of the report)
+_xs_p = f"{DER}/nuclear_data/u_thermal_xs.json"
+_bias = {}
+_th_csv = {"L040": f"{TH}/cases/base/channel_results.csv",
+           "L035_endcorr": f"{DER}/thermal_L035_endcorr/cases/base/channel_results.csv"}
+_bslope, _bslope_e = _g1[0], _g1[1]  # the generalised least-squares void slope
+_bias["coolant_density"] = {}
+for _k, _p in _th_csv.items():
+    if not os.path.exists(_p):
+        continue
+    _rows = list(csv.DictReader(open(_p, encoding="utf-8-sig")))
+    _rho = np.array([float(r["rho_mix_kg_m3"]) for r in _rows])
+    _vf = np.array([float(r["void_fraction"]) for r in _rows])
+    _tw = np.array([float(r["T_water_C"]) for r in _rows])
+    _aeq = 100 * (RHO_F_10 * 1000 - _rho.mean()) / ((RHO_F_10 - RHO_G_10) * 1000)  # % void equivalent (negative)
+    _bias["coolant_density"][_k] = dict(
+        rho_openmc_kg_m3=RHO_F_10 * 1000, rho_mean_kg_m3=float(_rho.mean()), rho_min_kg_m3=float(_rho.min()),
+        rho_max_kg_m3=float(_rho.max()), T_water_inlet_C=float(_tw[0]), T_water_exit_C=float(_tw[-1]),
+        share_nodes_no_void_pct=100 * float(np.mean(_vf < 0.01)),
+        equivalent_void_pct=float(_aeq), drho_pcm=float(_bslope * _aeq), drho_err_pcm=float(abs(_bslope_e * _aeq)),
+        overstatement_pcm=float(-_bslope * _aeq))
+_ad = S1["atom_densities"]["hex"]["fuel"]["nuclides"]
+_n5, _n8 = _ad["U235"], _ad["U238"]
+_f5m = _n5 / (_n5 + _n8)
+if os.path.exists(_xs_p):
+    _xs = json.load(open(_xs_p))["nuclides"]
+    _sa5, _sa8 = _xs["U235"]["absorption_b"], _xs["U238"]["absorption_b"]
+    _f5n = _NAT["U235"] / (_NAT["U235"] + _NAT["U238"])
+
+    def _eta_rel(f5):  # eta up to a constant: N5 / (sa5 N5 + sa8 N8), per unit uranium
+        return f5 / (_sa5 * f5 + _sa8 * (1 - f5))
+
+    _r = _eta_rel(_f5m) / _eta_rel(_f5n)
+    _k0 = M["baseline_hex"]["k"]
+    _bias["enrichment"] = dict(
+        u235_atom_pct_model=100 * _f5m, u235_atom_pct_natural=100 * _f5n,
+        u235_excess_relative_pct=100 * (_f5m / _f5n - 1),
+        sigma_a_u235_b=_sa5, sigma_a_u238_b=_sa8,
+        dln_eta_dln_n5=_sa8 * (1 - _f5m) / (_sa5 * _f5m + _sa8 * (1 - _f5m)),
+        eta_ratio=_r, overstatement_pcm=float((1 / (_k0 / _r) - 1 / _k0) * 1e5))
+if "enrichment" in _bias and "L035_endcorr" in _bias["coolant_density"]:
+    _tot = _bias["coolant_density"]["L035_endcorr"]["overstatement_pcm"] + _bias["enrichment"]["overstatement_pcm"]
+    _k0 = M["baseline_hex"]["k"]
+    _kc_ = 1 / (1 / _k0 + _tot / 1e5)
+    _bias["combined"] = dict(overstatement_pcm=_tot, k_inf_corrected=_kc_, breakeven_leakage_pct=100 * (1 - 1 / _kc_),
+                             keff_3pct_corrected=_kc_ * (1 - LEAKAGE), excess_pcm_model=M["baseline_hex"]["rho_pcm"],
+                             share_of_excess_pct=100 * _tot / M["baseline_hex"]["rho_pcm"])
+S1["bias"] = _bias
+
+# ---- Season 1.1: verification of channel.py against closed-form solutions (uniform power, single-phase liquid)
+_vd = f"{DER}/thermal_verification"
+if os.path.exists(f"{_vd}/channel_results.csv"):
+    from iapws import IAPWS97  # noqa: E402
+    _vc_cfg = yaml.safe_load(open(f"{_vd}/config.yaml"))
+    _vrows = list(csv.DictReader(open(f"{_vd}/channel_results.csv")))
+    _vs_ = json.load(open(f"{_vd}/summary.json"))
+    _op, _ge, _ma = _vc_cfg["operating_point"], _vc_cfg["geometry"], _vc_cfg["materials"]
+    _P, _Q = float(_op["pressure_MPa"]), float(_op["channel_power_MW"]) * 1e3  # MPa, kW
+    _Lh, _N = float(_ge["heated_length_m"]), int(_vc_cfg["numerics"]["n_axial_nodes"])
+    _sf, _sg = IAPWS97(P=_P, x=0), IAPWS97(P=_P, x=1)
+    _hin = IAPWS97(P=_P, T=float(_op["inlet_temp_C"]) + 273.15).h
+    _hout = _sf.h + float(_op["target_exit_quality"]) * (_sg.h - _sf.h)
+    _md = _Q / (_hout - _hin)                                   # kg/s, energy balance
+    _G = _md / float(_ge["flow_area_m2"])
+    _Dh, _nr = float(_ge["hydraulic_diameter_m"]), int(_ge["n_rods"])
+    _rf, _rci, _rco = (float(_ge[k]) for k in ("fuel_outer_radius_m", "clad_inner_radius_m", "clad_outer_radius_m"))
+    _ql = _Q * 1e3 / (_nr * _Lh)                                # W/m per rod, uniform
+    _steps = dict(clad=_ql * np.log(_rco / _rci) / (2 * np.pi * float(_ma["clad_conductivity_W_mK"])),
+                  gap=_ql / (2 * np.pi * _rf * float(_ge["gap_conductance_W_m2K"])),
+                  fuel=_ql / (4 * np.pi * float(_ma["fuel_conductivity_W_mK"])))
+    _err = dict(h=0.0, T_bulk=0.0, h_conv_rel=0.0, clad=0.0, gap=0.0, fuel=0.0, T_centre=0.0)
+    _dpg = _dpf = 0.0
+    for i, r in enumerate(_vrows):
+        z = (i + 0.5) / _N
+        h_ = _hin + _Q * z / _md
+        w_ = IAPWS97(P=_P, h=h_)
+        Re_ = _G * _Dh / w_.mu
+        Pr_ = w_.cp * 1e3 * w_.mu / w_.k
+        hc_ = max(0.023 * Re_ ** 0.8 * Pr_ ** 0.4, 4.36) * w_.k / _Dh        # Dittus-Boelter
+        Tw_ = w_.T - 273.15 + _ql / (2 * np.pi * _rco) / hc_
+        f_ = 64 / Re_ if Re_ < 2300 else (0.316 * Re_ ** -0.25 if Re_ < 2e4 else 0.184 * Re_ ** -0.2)
+        _dpg += w_.rho * 9.80665 * _Lh / _N
+        _dpf += f_ / _Dh * _G ** 2 / (2 * w_.rho) * _Lh / _N
+        _err["h"] = max(_err["h"], abs(float(r["h_kJ_kg"]) - h_))
+        _err["T_bulk"] = max(_err["T_bulk"], abs(float(r["T_water_C"]) - (w_.T - 273.15)))
+        _err["h_conv_rel"] = max(_err["h_conv_rel"], abs(float(r["h_conv_W_m2K"]) / hc_ - 1))
+        _err["clad"] = max(_err["clad"], abs(float(r["T_clad_inner_C"]) - float(r["T_wall_C"]) - _steps["clad"]))
+        _err["gap"] = max(_err["gap"], abs(float(r["T_fuel_surface_C"]) - float(r["T_clad_inner_C"]) - _steps["gap"]))
+        _err["fuel"] = max(_err["fuel"], abs(float(r["T_fuel_centre_C"]) - float(r["T_fuel_surface_C"]) - _steps["fuel"]))
+        _err["T_centre"] = max(_err["T_centre"], abs(float(r["T_fuel_centre_C"]) - (Tw_ + sum(_steps.values()))))
+    _dp_model = {k: sum(float(r[k]) for r in _vrows) for k in ("dp_friction_Pa", "dp_gravity_Pa")}
+    S1["th_verification"] = dict(
+        power_MW=_Q / 1e3, exit_quality_target=float(_op["target_exit_quality"]), n_nodes=_N,
+        all_liquid=all(r["wall_regime"] == "liquid" for r in _vrows), Re_min=min(float(r["Re_liquid"]) for r in _vrows),
+        mdot_closed_kg_s=_md, mdot_model_kg_s=_vs_["mdot_kg_s"], mdot_rel_diff=_vs_["mdot_kg_s"] / _md - 1,
+        q_lin_W_m=_ql, steps_closed_K=_steps,
+        dp_gravity_closed_Pa=_dpg, dp_gravity_model_Pa=_dp_model["dp_gravity_Pa"],
+        dp_friction_closed_Pa=_dpf, dp_friction_model_Pa=_dp_model["dp_friction_Pa"],
+        dp_gravity_rel_diff=_dp_model["dp_gravity_Pa"] / _dpg - 1, dp_friction_rel_diff=_dp_model["dp_friction_Pa"] / _dpf - 1,
+        T_fuel_centre_max_model_C=_vs_["T_fuel_centre_max_C"], max_abs_err=_err)
+
+# ---- Season 1.1: one-at-a-time sensitivity of the channel model (thermal_hydraulics/src/tornado.py)
+_tp = f"{DER}/thermal_tornado/tornado.csv"
+if os.path.exists(_tp):
+    _tr = {r["setting"]: {k: (_num(v) if k not in ("setting", "parameter", "side", "label") else v)
+                          for k, v in r.items()} for r in csv.DictReader(open(_tp))}
+    _tb = _tr["base"]
+    _par = {}
+    for r in _tr.values():
+        if r["parameter"] == "base":
+            continue
+        p = _par.setdefault(r["parameter"], dict(label=r["label"]))
+        p[r["side"]] = dict(value=r["value"], **{k: r[k] for k in ("T_fuel_0p2_C", "T_clad_inner_0p2_C", "chf_derated_0p2",
+                                                                   "G_0p2_kg_m2s", "Re_min_0p2", "Re_max_0p2",
+                                                                   "P_fuel_650C", "P_chf")})
+        p[r["side"]]["dT_fuel_K"] = r["T_fuel_0p2_C"] - _tb["T_fuel_0p2_C"]
+        p[r["side"]]["dP650_MW"] = r["P_fuel_650C"] - _tb["P_fuel_650C"]
+        p[r["side"]]["dchf"] = r["chf_derated_0p2"] - _tb["chf_derated_0p2"]
+    for p in _par.values():
+        sides = [p[s] for s in ("low", "high") if s in p]
+        p["span_T_fuel_K"] = max(s["dT_fuel_K"] for s in sides + [dict(dT_fuel_K=0.0)]) - min(
+            s["dT_fuel_K"] for s in sides + [dict(dT_fuel_K=0.0)])
+        p["span_P650_MW"] = max(s["dP650_MW"] for s in sides + [dict(dP650_MW=0.0)]) - min(
+            s["dP650_MW"] for s in sides + [dict(dP650_MW=0.0)])
+    _rank = sorted(_par, key=lambda k: -_par[k]["span_T_fuel_K"])
+    _all = [r for r in _tr.values()]
+    S1["th_tornado"] = dict(
+        base=_tb, parameters=_par, rank_by_T_fuel=_rank, n_settings=len(_tr),
+        n_runs=sum(1 for _ in csv.DictReader(open(f"{DER}/thermal_tornado/scan_all.csv"))),
+        T_fuel_range_C=[min(r["T_fuel_0p2_C"] for r in _all), max(r["T_fuel_0p2_C"] for r in _all)],
+        P650_range_MW=[min(r["P_fuel_650C"] for r in _all), max(r["P_fuel_650C"] for r in _all)],
+        chf_range=[min(r["chf_derated_0p2"] for r in _all), max(r["chf_derated_0p2"] for r in _all)],
+        flow_side_no_effect=all(abs(_par[k][s]["dT_fuel_K"]) < 1e-6 for k in ("frac", "x_exit", "T_in") for s in ("low", "high")),
+        G_range=[min(r["G_0p2_kg_m2s"] for r in _all), max(r["G_0p2_kg_m2s"] for r in _all)],
+        Re_base=[_tb["Re_min_0p2"], _tb["Re_max_0p2"]])
 M["season1"] = S1
 
 # ---- CSV exports of tables used in the paper

@@ -8073,7 +8073,26 @@
     "n_volumes": 41,
     "n_triangles": 301692
    },
-   "v10_3_vs_final_same_bbox": true
+   "v10_3_vs_final_same_bbox": true,
+   "test_model": {
+    "height_m": 2.0,
+    "outer_diameter_m": 9.999933431686923,
+    "u_diameter_m": 2.9999334148591954,
+    "u_volume_m3": 14.136539397950754,
+    "u_mass_t": 270.0079025008594,
+    "u_density_g_cm3": 19.1,
+    "u235_atom_pct": 0.72,
+    "mesh_lower_left_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "mesh_upper_right_cm": [
+     150.0,
+     150.0,
+     200.0
+    ]
+   }
   },
   "reactor_test": {
    "tallies": [
@@ -13452,6 +13471,586 @@
     40.0
    ],
    "log_complete": false
+  },
+  "model_settings": {
+   "temperature_method_cases": {
+    "rbmkagain/rbmk_7MPa_2pct_void000": "interpolation",
+    "rbmkagain/rbmk_7MPa_2pct_void020": "interpolation",
+    "rbmkagain/rbmk_7MPa_2pct_void040": "interpolation",
+    "rbmkagain/rbmk_7MPa_2pct_void060": "interpolation",
+    "rbmkagain/rbmk_7MPa_2pct_void080": "interpolation",
+    "rbmkagain/rbmk_7MPa_2pct_void100": "interpolation",
+    "somuv4/baseline": "interpolation",
+    "somuv4/d2o_025pct": "interpolation",
+    "somuv4/d2o_050pct": "interpolation",
+    "somuv4/d2o_075pct": "interpolation",
+    "somuv4/d2o_drain_000": "interpolation",
+    "somuv4/d2o_drain_025": "interpolation",
+    "somuv4/d2o_drain_050": "interpolation",
+    "somuv4/d2o_drain_075": "interpolation",
+    "somuv4/d2o_drain_100": "interpolation",
+    "somuv4/d2o_drained_air": "interpolation",
+    "somuv4/d2o_replaced_by_h2o": "interpolation",
+    "somuv4/loca_000": "interpolation",
+    "somuv4/loca_025": "interpolation",
+    "somuv4/loca_050": "interpolation",
+    "somuv4/loca_075": "interpolation",
+    "somuv4/loca_100": "interpolation",
+    "somuv4/void_020": "interpolation",
+    "somuv4/void_040": "interpolation",
+    "somuv4/void_060": "interpolation",
+    "somuv4/void_080": "interpolation",
+    "somuv4/void_100": "interpolation"
+   },
+   "n_case_inputs": 27,
+   "n_case_inputs_interpolation": 27,
+   "temperature_method_development": {
+    "test": null,
+    "v1": "nearest",
+    "v2": null,
+    "v3": "nearest",
+    "v5": "nearest",
+    "v6": "nearest",
+    "v7": "nearest",
+    "v8": "nearest",
+    "v8.5": "nearest",
+    "v9": "nearest",
+    "v11": "nearest",
+    "v12": "nearest",
+    "v10": "nearest",
+    "v10-2": "nearest",
+    "v10-m": "nearest",
+    "v10+": "nearest",
+    "x": "nearest",
+    "v10-3": "nearest"
+   },
+   "temperature_method_exploratory": "nearest"
+  },
+  "natural_uranium": {
+   "u235_atom_pct": 0.7204,
+   "u235_wt_pct": 0.7113658888182859
+  },
+  "void_slope_gls": {
+   "proposed_pcm_per_pct_void": 23.436564353386284,
+   "proposed_err": 0.7554038058868404,
+   "proposed_chi2": 7.538467695845949,
+   "proposed_dof": 4,
+   "proposed_chi2_diag": 6.6140091975259585,
+   "rbmk_pcm_per_pct_void": -1.3201572181761105,
+   "rbmk_err": 0.645608029444977,
+   "rbmk_chi2": 12.064131739529865,
+   "rbmk_dof": 4,
+   "proposed_err_ratio_gls_over_wls": 1.2321221592894362,
+   "proposed_diff_gls_minus_wls": 0.6667201327699885,
+   "proposed_full_void_gls_pcm": 2343.6564353386284,
+   "proposed_full_void_gls_err": 75.54038058868404,
+   "proposed_chi2_p": 0.11002494404983613,
+   "rbmk_chi2_p": 0.016880682768174914,
+   "rbmk_err_scaled": 1.1212100009694046,
+   "rbmk_slope_over_err": 2.0448277561092865,
+   "rbmk_slope_over_err_scaled": 1.1774397454845167,
+   "rbmk_max_abs_drho_pcm": 172.82647544949458,
+   "full_void_ratio_proposed_over_rbmk_max": 14.071497200404467
+  },
+  "crossing_intervals": {
+   "n_samples": 10000,
+   "seed": 20261205,
+   "intervals": {
+    "drain_keff1_3pct": {
+     "n": 10000,
+     "mean": 36.799574967124,
+     "sd": 0.4532773096954291,
+     "p2_5": 35.913270796531016,
+     "p97_5": 37.677318129768565
+    },
+    "drain_kinf1": {
+     "n": 10000,
+     "mean": 65.20536902550319,
+     "sd": 0.3132430578759398,
+     "p2_5": 64.59676547943413,
+     "p97_5": 65.82499645915057
+    },
+    "loca_keff1_3pct": {
+     "n": 10000,
+     "mean": 41.05641971751425,
+     "sd": 0.36427545090820257,
+     "p2_5": 40.34280804591289,
+     "p97_5": 41.768006882746235
+    },
+    "loca_kinf1": {
+     "n": 10000,
+     "mean": 65.42553414928312,
+     "sd": 0.26375178801532884,
+     "p2_5": 64.9237796806836,
+     "p97_5": 65.95356697564702
+    },
+    "coolant_sign": {
+     "n": 10000,
+     "mean": 66.48521276618641,
+     "sd": 2.7839368771739483,
+     "p2_5": 61.691587432919555,
+     "p97_5": 72.78811452033825
+    }
+   },
+   "point": {
+    "drain_keff1_3pct": 36.79745808900177,
+    "drain_kinf1": 65.1992279453752,
+    "loca_keff1_3pct": 41.05654370066226,
+    "loca_kinf1": 65.41958117774738,
+    "coolant_sign": 66.26854645056554
+   },
+   "quadratic": {
+    "drain_keff1_3pct": 37.96625772494628,
+    "drain_kinf1": 66.36819718057616,
+    "loca_keff1_3pct": 42.60067997353969,
+    "loca_kinf1": 67.24262658337545,
+    "coolant_sign": 70.94102496088678
+   },
+   "p_coolant_sign_after_kinf1": 0.6485,
+   "sign_minus_kinf1_mean": 1.2798437406832057,
+   "sign_minus_kinf1_sd": 3.005107888784198,
+   "coolant_effect_at_25_over_sd": 5.004043548261343,
+   "coolant_effect_at_50_over_sd": 5.228716097881687,
+   "quadratic_minus_linear_max_abs": 4.672478510321241
+  },
+  "bias": {
+   "coolant_density": {
+    "L040": {
+     "rho_openmc_kg_m3": 688.41,
+     "rho_mean_kg_m3": 821.9625637225341,
+     "rho_min_kg_m3": 495.76087032358384,
+     "rho_max_kg_m3": 961.1048612884092,
+     "T_water_inlet_C": 102.56302753985693,
+     "T_water_exit_C": 310.9751822205898,
+     "share_nodes_no_void_pct": 92.0,
+     "equivalent_void_pct": -21.100117975523098,
+     "drho_pcm": -494.5142727973898,
+     "drho_err_pcm": 15.939109423371482,
+     "overstatement_pcm": 494.5142727973898
+    },
+    "L035_endcorr": {
+     "rho_openmc_kg_m3": 688.41,
+     "rho_mean_kg_m3": 824.2385119091106,
+     "rho_min_kg_m3": 500.92050087238835,
+     "rho_max_kg_m3": 960.5619491942907,
+     "T_water_inlet_C": 103.3171607666784,
+     "T_water_exit_C": 310.9781596343855,
+     "share_nodes_no_void_pct": 94.0,
+     "equivalent_void_pct": -21.459697559054806,
+     "drho_pcm": -502.94158284699455,
+     "drho_err_pcm": 16.21073720929054,
+     "overstatement_pcm": 502.94158284699455
+    }
+   },
+   "enrichment": {
+    "u235_atom_pct_model": 0.73,
+    "u235_atom_pct_natural": 0.7204389037007999,
+    "u235_excess_relative_pct": 1.327121043864521,
+    "sigma_a_u235_b": 683.5615,
+    "sigma_a_u238_b": 2.6828217956200002,
+    "dln_eta_dln_n5": 0.34798837322245263,
+    "eta_ratio": 1.0046521879029282,
+    "overstatement_pcm": 439.3320319013516
+   },
+   "combined": {
+    "overstatement_pcm": 942.2736147483462,
+    "k_inf_corrected": 1.048461494908622,
+    "breakeven_leakage_pct": 4.622153044623312,
+    "keff_3pct_corrected": 1.0170076500613632,
+    "excess_pcm_model": 5564.4266593716575,
+    "share_of_excess_pct": 16.933885060042268
+   }
+  },
+  "th_verification": {
+   "power_MW": 0.05,
+   "exit_quality_target": -0.6,
+   "n_nodes": 50,
+   "all_liquid": true,
+   "Re_min": 3686.7003728141585,
+   "mdot_closed_kg_s": 0.2621143525003568,
+   "mdot_model_kg_s": 0.2621143525003568,
+   "mdot_rel_diff": 0.0,
+   "q_lin_W_m": 7936.507936507936,
+   "steps_closed_K": {
+    "clad": 9.735651855350905,
+    "gap": 14.034827433147736,
+    "fuel": 21.052241149721606
+   },
+   "dp_gravity_closed_Pa": 3245.230261359773,
+   "dp_gravity_model_Pa": 3245.2265590604543,
+   "dp_friction_closed_Pa": 174.33549650628717,
+   "dp_friction_model_Pa": 174.33551085059162,
+   "dp_gravity_rel_diff": -1.140843336355779e-06,
+   "dp_friction_rel_diff": 8.22798840172112e-08,
+   "T_fuel_centre_max_model_C": 228.24442464752389,
+   "max_abs_err": {
+    "h": 1.4779288903810084e-12,
+    "T_bulk": 0.0005064423426688336,
+    "h_conv_rel": 2.2824034577872965e-06,
+    "clad": 3.552713678800501e-15,
+    "gap": 3.552713678800501e-15,
+    "fuel": 1.0658141036401503e-14,
+    "T_centre": 0.00041799437025247244
+   }
+  },
+  "th_tornado": {
+   "base": {
+    "setting": "base",
+    "parameter": "base",
+    "side": "",
+    "value": null,
+    "label": "Base",
+    "T_fuel_0p2_C": 550.4224136518972,
+    "T_clad_inner_0p2_C": 368.4373425369466,
+    "chf_derated_0p2": 7.28825451909184,
+    "G_0p2_kg_m2s": 188.25512335494366,
+    "Re_min_0p2": 2428.4473743009958,
+    "Re_max_0p2": 8163.7865504401825,
+    "dp_0p2_kPa": 2.9490683975176126,
+    "P_fuel_650C": 0.2845158783010718,
+    "P_fuel_600C": 0.2420548895743643,
+    "P_interface": null,
+    "P_chf": null
+   },
+   "parameters": {
+    "gap": {
+     "label": "Gap conductance (W/m$^2$K)",
+     "low": {
+      "value": 5000.0,
+      "T_fuel_0p2_C": 696.0104705438577,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.28825451909184,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.17588901684984695,
+      "P_chf": null,
+      "dT_fuel_K": 145.5880568919605,
+      "dP650_MW": -0.10862686145122483,
+      "dchf": 0.0
+     },
+     "high": {
+      "value": 25000.0,
+      "T_fuel_0p2_C": 521.3048022735051,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.28825451909184,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.324695217580505,
+      "P_chf": null,
+      "dT_fuel_K": -29.1176113783921,
+      "dP650_MW": 0.040179339279433235,
+      "dchf": 0.0
+     },
+     "span_T_fuel_K": 174.7056682703526,
+     "span_P650_MW": 0.14880620073065806
+    },
+    "k_fuel": {
+     "label": "Fuel conductivity (W/m K)",
+     "low": {
+      "value": 22.5,
+      "T_fuel_0p2_C": 586.8194278748873,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.28825451909184,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.24642858176648696,
+      "P_chf": null,
+      "dT_fuel_K": 36.39701422299015,
+      "dP650_MW": -0.038087296534584814,
+      "dchf": 0.0
+     },
+     "high": {
+      "value": 37.5,
+      "T_fuel_0p2_C": 528.5842051181031,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.28825451909184,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.31362039779203393,
+      "P_chf": null,
+      "dT_fuel_K": -21.838208533794045,
+      "dP650_MW": 0.029104519490962155,
+      "dchf": 0.0
+     },
+     "span_T_fuel_K": 58.2352227567842,
+     "span_P650_MW": 0.06719181602554697
+    },
+    "k_clad": {
+     "label": "Clad conductivity (W/m K)",
+     "low": {
+      "value": 15.0,
+      "T_fuel_0p2_C": 567.2542871103661,
+      "T_clad_inner_0p2_C": 385.26921599541555,
+      "chf_derated_0p2": 7.28825451909184,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.26553293062301625,
+      "P_chf": null,
+      "dT_fuel_K": 16.831873458468976,
+      "dP650_MW": -0.01898294767805553,
+      "dchf": 0.0
+     },
+     "high": {
+      "value": 25.0,
+      "T_fuel_0p2_C": 540.3232895768158,
+      "T_clad_inner_0p2_C": 358.3382184618652,
+      "chf_derated_0p2": 7.28825451909184,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.29727064916250523,
+      "P_chf": null,
+      "dT_fuel_K": -10.099124075081363,
+      "dP650_MW": 0.012754770861433451,
+      "dchf": 0.0
+     },
+     "span_T_fuel_K": 26.93099753355034,
+     "span_P650_MW": 0.03173771853948898
+    },
+    "frac": {
+     "label": "Heat share kept by the coolant",
+     "low": {
+      "value": 0.8,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.593957565049879,
+      "G_0p2_kg_m2s": 167.33788742661662,
+      "Re_min_0p2": 2158.6198882675526,
+      "Re_max_0p2": 7256.7032933933915,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": 0.30570304595803943
+     },
+     "high": {
+      "value": 1.0,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.025001358052747,
+      "G_0p2_kg_m2s": 209.17235928327074,
+      "Re_min_0p2": 2698.27486033444,
+      "Re_max_0p2": 9070.86845609308,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": -0.2632531610390929
+     },
+     "span_T_fuel_K": 0.0,
+     "span_P650_MW": 0.0
+    },
+    "x_exit": {
+     "label": "Exit quality",
+     "low": {
+      "value": 0.03,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.612415160238029,
+      "G_0p2_kg_m2s": 197.97433696746526,
+      "Re_min_0p2": 2549.6165024268553,
+      "Re_max_0p2": 8585.227213744212,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": 0.3241606411461895
+     },
+     "high": {
+      "value": 0.12,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 6.945907568123637,
+      "G_0p2_kg_m2s": 177.3704946186889,
+      "Re_min_0p2": 2292.7503711626264,
+      "Re_max_0p2": 7691.8040142123455,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": -0.3423469509682029
+     },
+     "span_T_fuel_K": 0.0,
+     "span_P650_MW": 0.0
+    },
+    "T_in": {
+     "label": "Inlet temperature (C)",
+     "low": {
+      "value": 60.0,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 7.72787653500107,
+      "G_0p2_kg_m2s": 162.9097635660382,
+      "Re_min_0p2": 1304.5897512793651,
+      "Re_max_0p2": 7064.648291643356,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": 0.43962201590923033
+     },
+     "high": {
+      "value": 280.0,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 4.38824745581099,
+      "G_0p2_kg_m2s": 761.839767832407,
+      "Re_min_0p2": 28577.552540813544,
+      "Re_max_0p2": 33038.083818975014,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": 0.4763316304933355,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": -2.9000070632808503
+     },
+     "span_T_fuel_K": 0.0,
+     "span_P650_MW": 0.0
+    },
+    "pressure": {
+     "label": "Pressure (MPa)",
+     "low": {
+      "value": 7.0,
+      "T_fuel_0p2_C": 528.1113890370683,
+      "T_clad_inner_0p2_C": 346.1263179221177,
+      "chf_derated_0p2": 9.75801051229104,
+      "G_0p2_kg_m2s": 213.072982951454,
+      "Re_min_0p2": 2745.705962788413,
+      "Re_max_0p2": 8272.984609339781,
+      "P_fuel_650C": 0.30291504939535424,
+      "P_chf": null,
+      "dT_fuel_K": -22.311024614828852,
+      "dP650_MW": 0.018399171094282463,
+      "dchf": 2.4697559931992004
+     },
+     "high": {
+      "value": 12.0,
+      "T_fuel_0p2_C": 562.675468151977,
+      "T_clad_inner_0p2_C": 380.69039703702646,
+      "chf_derated_0p2": 6.409129402612271,
+      "G_0p2_kg_m2s": 176.22039375890813,
+      "Re_min_0p2": 2274.0757491972754,
+      "Re_max_0p2": 8161.8217063113525,
+      "P_fuel_650C": 0.27431210702872966,
+      "P_chf": null,
+      "dT_fuel_K": 12.253054500079884,
+      "dP650_MW": -0.010203771272342121,
+      "dchf": -0.8791251164795693
+     },
+     "span_T_fuel_K": 34.564079114908736,
+     "span_P650_MW": 0.028602942366624584
+    },
+    "chf_derate": {
+     "label": "CHF derating factor",
+     "low": {
+      "value": 0.4,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 5.830603615273472,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": -1.4576509038183678
+     },
+     "high": {
+      "value": 0.7,
+      "T_fuel_0p2_C": 550.4224136518972,
+      "T_clad_inner_0p2_C": 368.4373425369466,
+      "chf_derated_0p2": 10.203556326728576,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2428.4473743009958,
+      "Re_max_0p2": 8163.7865504401825,
+      "P_fuel_650C": 0.2845158783010718,
+      "P_chf": null,
+      "dT_fuel_K": 0.0,
+      "dP650_MW": 0.0,
+      "dchf": 2.9153018076367356
+     },
+     "span_T_fuel_K": 0.0,
+     "span_P650_MW": 0.0
+    },
+    "peaking": {
+     "label": "Hot-channel factor",
+     "high": {
+      "value": 1.2,
+      "T_fuel_0p2_C": 597.581154288086,
+      "T_clad_inner_0p2_C": 379.19906895014526,
+      "chf_derated_0p2": 4.886285061327358,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2444.7529427125087,
+      "Re_max_0p2": 8163.904582508192,
+      "P_fuel_650C": 0.2370972775226808,
+      "P_chf": 0.4693244620226594,
+      "dT_fuel_K": 47.158740636188895,
+      "dP650_MW": -0.04741860077839097,
+      "dchf": -2.4019694577644817
+     },
+     "span_T_fuel_K": 47.158740636188895,
+     "span_P650_MW": 0.04741860077839097
+    },
+    "shape": {
+     "label": "Axial shape (OpenMC / cosine)",
+     "high": {
+      "value": "cosine",
+      "T_fuel_0p2_C": 600.0719179173796,
+      "T_clad_inner_0p2_C": 379.75839140947807,
+      "chf_derated_0p2": 6.568968456875924,
+      "G_0p2_kg_m2s": 188.25512335494366,
+      "Re_min_0p2": 2350.25947614044,
+      "Re_max_0p2": 8163.856760129993,
+      "P_fuel_650C": 0.23502574533003243,
+      "P_chf": null,
+      "dT_fuel_K": 49.64950426548239,
+      "dP650_MW": -0.04949013297103935,
+      "dchf": -0.7192860622159163
+     },
+     "span_T_fuel_K": 49.64950426548239,
+     "span_P650_MW": 0.04949013297103935
+    }
+   },
+   "rank_by_T_fuel": [
+    "gap",
+    "k_fuel",
+    "shape",
+    "peaking",
+    "pressure",
+    "k_clad",
+    "frac",
+    "x_exit",
+    "T_in",
+    "chf_derate"
+   ],
+   "n_settings": 19,
+   "n_runs": 361,
+   "T_fuel_range_C": [
+    521.3048022735051,
+    696.0104705438577
+   ],
+   "P650_range_MW": [
+    0.17588901684984695,
+    0.324695217580505
+   ],
+   "chf_range": [
+    4.38824745581099,
+    10.203556326728576
+   ],
+   "flow_side_no_effect": true,
+   "G_range": [
+    162.9097635660382,
+    761.839767832407
+   ],
+   "Re_base": [
+    2428.4473743009958,
+    8163.7865504401825
+   ]
   }
  }
 }

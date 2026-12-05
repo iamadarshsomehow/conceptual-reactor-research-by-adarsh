@@ -14,8 +14,8 @@ The OpenMC axial shape is nearly flat (relative power \numrange{0.973}{1.079}), 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../figures/fig_th_profiles.pdf}
-\caption{Base-case channel profiles of the original \SI{0.40}{\metre} model at \SI{0.2}{\mega\watt}, \SI{10}{\mega\pascal}, $h_{\mathrm{gap}} = \SI{15000}{\watt\per\metre\squared\per\kelvin}$. (a) Axial power shape from OpenMC and the cosine alternative. (b) Bulk coolant, clad-surface, inner-clad and fuel-centreline temperatures with the screening limits. (c) Equilibrium quality and drift-flux void fraction. (d) Biasi CHF margin, raw and derated, against the required 1.35.}
+\includegraphics[width=\textwidth]{figures/fig_s1_th_profiles.pdf}
+\caption[Base-case channel profiles, \SI{0.40}{\metre} model]{Base-case channel profiles of the original \SI{0.40}{\metre} model at \SI{0.2}{\mega\watt}, \SI{10}{\mega\pascal}, $h_{\mathrm{gap}} = \SI{15000}{\watt\per\metre\squared\per\kelvin}$. (a) Axial power shape from OpenMC and the cosine alternative. (b) Bulk coolant, clad-surface, inner-clad and fuel-centreline temperatures with the screening limits. (c) Equilibrium quality and drift-flux void fraction. (d) Biasi CHF margin, raw and derated, against the required 1.35.}
 \label{fig:th}
 \end{figure}
 
@@ -26,13 +26,13 @@ The peak fuel centreline temperature is \SI{486.2}{\celsius} at \SI{36}{\milli\m
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_th_chain.pdf}
-\caption{Temperature chain from the inlet to the fuel centreline at the hottest node of each thermal-model version (base case, \SI{0.2}{\mega\watt}). Each bar starts at the \SI{100}{\celsius} inlet; segment widths are temperature rises in kelvin, and the label gives the fuel centre temperature and the height of the node.}
+\caption[Temperature chain at the hottest node]{Temperature chain from the inlet to the fuel centreline at the hottest node of each thermal-model version (base case, \SI{0.2}{\mega\watt}). Each bar starts at the \SI{100}{\celsius} inlet; segment widths are temperature rises in kelvin, and the label gives the fuel centre temperature and the height of the node.}
 \label{fig:thchain}
 \end{figure}
 
 \begin{table}[t]
 \centering\small
-\caption{Node-level detail of the base case at \SI{0.2}{\mega\watt} in the three thermal-model versions, from the per-node output files (\texttt{channel\_results.csv}). The temperature rises refer to the node with the highest fuel centreline temperature.}
+\caption[Node-level detail of the base case]{Node-level detail of the base case at \SI{0.2}{\mega\watt} in the three thermal-model versions, from the per-node output files (\texttt{channel\_results.csv}). The temperature rises refer to the node with the highest fuel centreline temperature.}
 \label{tab:thdetail}
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -48,7 +48,7 @@ Quantity & \SI{0.40}{\metre} & \SI{0.35}{\metre} & \SI{0.35}{\metre}, corrected 
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_th_nodes.pdf}
-\caption{Per-node profiles of the base case at \SI{0.2}{\mega\watt} in the three thermal-model versions: (a) fuel centreline temperature with the \SI{650}{\celsius} (dashed) and \SI{600}{\celsius} (dotted) limits; (b) inner-clad temperature; (c) linear power per rod; (d) derated Biasi CHF ratio; (e) drift-flux void fraction; (f) single-phase (Dittus--Boelter) heat-transfer coefficient.}
+\caption[Per-node profiles in the three model versions]{Per-node profiles of the base case at \SI{0.2}{\mega\watt} in the three thermal-model versions: (a) fuel centreline temperature with the \SI{650}{\celsius} (dashed) and \SI{600}{\celsius} (dotted) limits; (b) inner-clad temperature; (c) linear power per rod; (d) derated Biasi CHF ratio; (e) drift-flux void fraction; (f) single-phase (Dittus--Boelter) heat-transfer coefficient.}
 \label{fig:thnodes}
 \end{figure}
 
@@ -62,68 +62,41 @@ The liquid Reynolds number rises from 2410 at the inlet to 8164 at the exit as t
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_th_flow.pdf}
-\caption{Flow and pressure drop in the base case at \SI{0.2}{\mega\watt}. (a) Channel pressure drop split into gravity, friction and acceleration for the three thermal-model versions. (b) Liquid Reynolds number along the channel; the dashed line marks the lower validity limit of the Dittus--Boelter correlation. (c) Bulk water temperature.}
+\caption[Flow and pressure drop]{Flow and pressure drop in the base case at \SI{0.2}{\mega\watt}. (a) Channel pressure drop split into gravity, friction and acceleration for the three thermal-model versions. (b) Liquid Reynolds number along the channel; the dashed line marks the lower validity limit of the Dittus--Boelter correlation. (c) Bulk water temperature.}
 \label{fig:thflow}
 \end{figure}
 
 \subsection{Sensitivity and allowable power of the original model}\label{sec:thsens}
-Table~\ref{tab:th} and Fig.~\ref{fig:thsens} summarise the sensitivity cases of the original \SI{0.40}{\metre} model. Gap conductance dominates. Reducing it to \SI{5000}{\watt\per\metre\squared\per\kelvin} raises the peak fuel temperature by \SI{106}{\kelvin} to \SI{592}{\celsius}. The cosine shape gives \SI{564}{\celsius}. The cosine shape with a 1.2 hot-channel factor gives \SI{614}{\celsius}, \SI{14}{\kelvin} above the \SI{600}{\celsius} line and \SI{36}{\kelvin} below \SI{650}{\celsius}. Doubling the number of axial nodes changes the peak by less than \SI{1}{\kelvin}. The derated CHF margin stays above 6 in every case. The channel power at which the fuel limits are reached ranges from \SI{0.391}{\mega\watt} (base, \SI{650}{\celsius}) down to \SI{0.190}{\mega\watt} (most pessimistic case, \SI{600}{\celsius}). For the \SI{0.40}{\metre} model the assumed \SI{0.2}{\mega\watt} is therefore inside the envelope for the base case but at its edge for the most pessimistic combination. The fuel centreline temperature, not CHF, limits channel power in every case.
-
-\begin{table}[t]
-\centering\small
-\caption{Thermal-hydraulic sensitivity of the original \SI{0.40}{\metre} model at \SI{0.2}{\mega\watt} per channel, and the channel power at which the fuel-centreline limits are reached.}
-\label{tab:th}
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-Case & $x_{\mathrm{exit}}$ & $T_{\mathrm{fuel,max}}$ (\si{\celsius}) & $T_{\mathrm{clad,in,max}}$ (\si{\celsius}) & Min.\ CHFR (derated) & $P_{650}$ (MW) & $P_{600}$ (MW) \\
-\midrule
-Base (OpenMC shape, $h_{\mathrm{gap}}=15{,}000$) & 0.070 & 486.2 & 353.7 & 10.74 & 0.391 & 0.332 \\
-100 axial nodes & 0.070 & 487.1 & 353.9 & 10.67 & --- & --- \\
-$h_{\mathrm{gap}} = 10{,}000$ & 0.070 & 512.7 & 353.7 & 10.74 & 0.338 & 0.288 \\
-$h_{\mathrm{gap}} = 5{,}000$ & 0.070 & 592.2 & 353.7 & 10.74 & 0.242 & 0.206 \\
-Hot channel $\times1.2$ & 0.233 & 520.6 & 361.6 & 7.20 & 0.326 & 0.277 \\
-Cosine axial shape & 0.070 & 564.4 & 371.6 & 7.51 & 0.269 & 0.229 \\
-Cosine + hot channel $\times1.2$ & 0.233 & 614.3 & 383.0 & 6.26 & 0.224 & 0.190 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
+Table~\ref{tab:thcases} (first temperature column) and Fig.~\ref{fig:thsens} summarise the sensitivity cases of the original \SI{0.40}{\metre} model. Gap conductance dominates. Reducing it to \SI{5000}{\watt\per\metre\squared\per\kelvin} raises the peak fuel temperature by \SI{106}{\kelvin} to \SI{592}{\celsius}. The cosine shape gives \SI{564}{\celsius}. The cosine shape with a 1.2 hot-channel factor gives \SI{614}{\celsius}, \SI{14}{\kelvin} above the \SI{600}{\celsius} line and \SI{36}{\kelvin} below \SI{650}{\celsius}. Doubling the number of axial nodes changes the peak by less than \SI{1}{\kelvin}. The derated CHF margin stays above 6 in every case. The channel power at which the fuel limits are reached ranges from \SI{0.391}{\mega\watt} (base, \SI{650}{\celsius}) down to \SI{0.190}{\mega\watt} (most pessimistic case, \SI{600}{\celsius}). For the \SI{0.40}{\metre} model the assumed \SI{0.2}{\mega\watt} is therefore inside the envelope for the base case but at its edge for the most pessimistic combination. The fuel centreline temperature, not CHF, limits channel power in every case.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../figures/fig_th_sensitivity.pdf}
-\caption{Original \SI{0.40}{\metre} model. (a) Peak inner-clad and fuel-centreline temperatures for the base and sensitivity cases at \SI{0.2}{\mega\watt}; vertical lines mark the \SI{550}{\celsius} interface (dash-dot), \SI{600}{\celsius} (dotted) and \SI{650}{\celsius} (dashed) limits. (b) Peak fuel-centreline temperature versus channel power; the three highlighted cases bracket the envelope.}
+\includegraphics[width=0.8\textwidth]{figures/fig_s1_th_sensitivity.pdf}
+\caption[Sensitivity cases of the \SI{0.40}{\metre} model]{Original \SI{0.40}{\metre} model: peak inner-clad and fuel-centreline temperatures for the base and sensitivity cases at \SI{0.2}{\mega\watt}. Vertical lines mark the \SI{550}{\celsius} interface (dash-dot), \SI{600}{\celsius} (dotted) and \SI{650}{\celsius} (dashed) limits. The power scans are in Fig.~\ref{fig:scans}.}
 \label{fig:thsens}
 \end{figure}
 
 \subsection{Thermal model at the CAD fuel length}\label{sec:th035}
 The thermal model above uses a \SI{0.40}{\metre} heated length, whereas the fuel in the CAD geometry is \SI{0.35}{\metre} long (Table~\ref{tab:params}). The seven cases and the power scan were therefore rerun with a \SI{0.35}{\metre} heated length and all other inputs unchanged. Only the one-dimensional thermal model was rerun; no transport calculation was repeated. At \SI{0.2}{\mega\watt} the average linear heat rate rises to \SI{31.7}{\kilo\watt\per\metre} per rod. The base-case peak fuel centreline temperature rises by \SI{24.6}{\kelvin} to \SI{510.8}{\celsius}, and the minimum derated CHF margin falls to 9.40. In every case the rerun agrees to within \SI{0.04}{\kelvin} with the estimate obtained earlier by evaluating the \SI{0.40}{\metre} power scan at the same linear heat rate.
 
-\paragraph{Partial end layers of the power tally.} The axial shape comes from a mesh tally with 20 layers of \SI{2}{\centi\metre} between $z = \SI{-2.5}{\centi\metre}$ and \SI{37.5}{\centi\metre}. The mesh therefore covers the \DtwoO{} and graphite end plates as well as the fuel, which occupies $0 \le z \le \SI{35}{\centi\metre}$. Eighteen layers contain fuel, but the first and the last contain only \SI{1.5}{\centi\metre} of it. The thermal model spreads the 18 layer powers evenly over the heated length, so it treats these two layers as full ones and dilutes their power. Dividing each layer's power by the length of fuel inside it (Eq.~\ref{eq:endlayer}) gives the linear power in the fuel. At both fuel ends, next to the end plates, it is 1.29 times the mean rather than 1.00 (Fig.~\ref{fig:th035}b). With this correction the base-case peak linear heat rate is \SI{41.2}{\kilo\watt\per\metre}. The peak fuel temperature rises by a further \SI{39.6}{\kelvin} to \SI{550.4}{\celsius} and moves to the inlet end of the fuel (\SI{3.5}{\milli\metre}). Power is still taken as uniform within each \SI{2}{\centi\metre} layer, so the true end peak may be sharper.
+\paragraph{Partial end layers of the power tally.} The axial shape comes from a mesh tally with 20 layers of \SI{2}{\centi\metre} between $z = \SI{-2.5}{\centi\metre}$ and \SI{37.5}{\centi\metre}. The mesh therefore covers the \DtwoO{} and graphite end plates as well as the fuel, which occupies $0 \le z \le \SI{35}{\centi\metre}$. Eighteen layers contain fuel, but the first and the last contain only \SI{1.5}{\centi\metre} of it. The thermal model spreads the 18 layer powers evenly over the heated length, so it treats these two layers as full ones and dilutes their power. Dividing each layer's power by the length of fuel inside it (Eq.~\ref{eq:endlayer}) gives the linear power in the fuel. At both fuel ends, next to the end plates, it is 1.29 times the mean rather than 1.00 (Fig.~\ref{fig:th035}). With this correction the base-case peak linear heat rate is \SI{41.2}{\kilo\watt\per\metre}. The peak fuel temperature rises by a further \SI{39.6}{\kelvin} to \SI{550.4}{\celsius} and moves to the inlet end of the fuel (\SI{3.5}{\milli\metre}). Power is still taken as uniform within each \SI{2}{\centi\metre} layer, so the true end peak may be sharper.
 
-Table~\ref{tab:th035} and Fig.~\ref{fig:th035}a give all cases. With both corrections the low-gap-conductance case ($h_{\mathrm{gap}} = 5000$) reaches \SI{696.0}{\celsius}, above the \SI{650}{\celsius} line, and the hot-channel case reaches \SI{597.6}{\celsius}. The cosine cases are unaffected by the correction because their shape is analytic. The fuel limit is now reached between \SI{0.285}{\mega\watt} (base, \SI{650}{\celsius}) and \SI{0.150}{\mega\watt} ($h_{\mathrm{gap}} = 5000$, \SI{600}{\celsius}). The assumed \SI{0.2}{\mega\watt} per channel therefore lies outside the \SI{650}{\celsius} envelope in two of the six cases: $h_{\mathrm{gap}} = 5000$ (\SI{0.176}{\mega\watt}) and the cosine shape with the hot-channel factor (\SI{0.196}{\mega\watt}). Fuel temperature, not CHF, still limits channel power; the smallest derated CHF margin at \SI{0.2}{\mega\watt} is 4.89 (hot channel). Even the corrected base-case peak, \SI{824}{\kelvin}, stays below the \SI{900}{\kelvin} fuel temperature used in OpenMC.
+Table~\ref{tab:thcases} gives all cases. With both corrections the low-gap-conductance case ($h_{\mathrm{gap}} = 5000$) reaches \SI{696.0}{\celsius}, above the \SI{650}{\celsius} line, and the hot-channel case reaches \SI{597.6}{\celsius}. The cosine cases are unaffected by the correction because their shape is analytic. The fuel limit is now reached between \SI{0.285}{\mega\watt} (base, \SI{650}{\celsius}) and \SI{0.150}{\mega\watt} ($h_{\mathrm{gap}} = 5000$, \SI{600}{\celsius}). The assumed \SI{0.2}{\mega\watt} per channel therefore lies outside the \SI{650}{\celsius} envelope in two of the six cases: $h_{\mathrm{gap}} = 5000$ (\SI{0.176}{\mega\watt}) and the cosine shape with the hot-channel factor (\SI{0.196}{\mega\watt}). Fuel temperature, not CHF, still limits channel power; the smallest derated CHF margin at \SI{0.2}{\mega\watt} is 4.89 (hot channel). Even the corrected base-case peak, \SI{824}{\kelvin}, stays below the \SI{900}{\kelvin} fuel temperature used in OpenMC.
 
 \paragraph{Power-map provenance.} The power map used by the thermal model comes from a box-model baseline run whose statepoint was not retained. The retained baseline statepoint carries a tally on the same mesh. The two axial shapes differ by at most 1\% of the mean in any layer. Rerunning the base case with the retained tally changes the peak fuel temperature by \SI{+0.9}{\kelvin} at \SI{0.35}{\metre} and by \SI{+1.7}{\kelvin} with the end-layer correction.
 
 \begin{table}[t]
 \centering\small
-\caption{Peak fuel-centreline temperature at \SI{0.2}{\mega\watt} per channel for the original \SI{0.40}{\metre} heated length, the \SI{0.35}{\metre} CAD fuel length, and \SI{0.35}{\metre} with the end-layer correction of the power tally. The last four columns refer to the corrected \SI{0.35}{\metre} model.}
-\label{tab:th035}
+\caption[Thermal cases at \SI{0.2}{\mega\watt} in the three model versions]{All seven thermal cases at \SI{0.2}{\mega\watt} per channel in the three versions of the thermal model: peak fuel-centreline temperature, peak inner-clad temperature and minimum derated CHF ratio. The allowable powers are in Table~\ref{tab:allowable}.}
+\label{tab:thcases}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
- & \multicolumn{3}{c}{$T_{\mathrm{fuel,max}}$ (\si{\celsius})} & & & & \\
-\cmidrule(lr){2-4}
-Case & \SI{0.40}{\metre} & \SI{0.35}{\metre} & \SI{0.35}{\metre}, corrected & $T_{\mathrm{clad,in,max}}$ (\si{\celsius}) & Min.\ CHFR (derated) & $P_{650}$ (MW) & $P_{600}$ (MW) \\
+ & & \multicolumn{3}{c}{$T_{\mathrm{fuel,max}}$ (\si{\celsius})} & \multicolumn{2}{c}{$T_{\mathrm{clad,in,max}}$ (\si{\celsius})} & \multicolumn{2}{c}{Min.\ CHFR (derated)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Case & $x_{\mathrm{exit}}$ & \SI{0.40}{\metre} & \SI{0.35}{\metre} & corrected & \SI{0.40}{\metre} & corrected & \SI{0.40}{\metre} & corrected \\
 \midrule
-Base (OpenMC shape, $h_{\mathrm{gap}}=15{,}000$) & 486.2 & 510.8 & 550.4 & 368.4 & 7.29 & 0.285 & 0.242 \\
-100 axial nodes & 487.1 & 511.9 & 550.3 & 368.4 & 7.23 & --- & --- \\
-$h_{\mathrm{gap}} = 10{,}000$ & 512.7 & 541.1 & 586.8 & 368.4 & 7.29 & 0.246 & 0.210 \\
-$h_{\mathrm{gap}} = 5{,}000$ & 592.2 & 632.0 & 696.0 & 368.4 & 7.29 & 0.176 & 0.150 \\
-Hot channel $\times1.2$ & 520.6 & 550.1 & 597.6 & 379.2 & 4.89 & 0.237 & 0.202 \\
-Cosine axial shape & 564.4 & 600.1 & 600.1 & 379.8 & 6.57 & 0.235 & 0.200 \\
-Cosine + hot channel $\times1.2$ & 614.3 & 657.1 & 657.1 & 392.7 & 5.47 & 0.196 & 0.167 \\
+\tabinput{tables/thermal_cases}
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -131,8 +104,8 @@ Cosine + hot channel $\times1.2$ & 614.3 & 657.1 & 657.1 & 392.7 & 5.47 & 0.196 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../figures/fig_v2_th_L035.pdf}
-\caption{Thermal model at the CAD fuel length. (a) Peak fuel-centreline temperature at \SI{0.2}{\mega\watt} for each case: original \SI{0.40}{\metre} heated length, \SI{0.35}{\metre}, and \SI{0.35}{\metre} with the end-layer correction; dashed and dotted lines mark \SI{650}{\celsius} and \SI{600}{\celsius}. (b) Axial linear-power shape from the same OpenMC tally, with the 18 fuel-bearing layers spread evenly over the heated length (original) and placed at their fuel positions with the partial end layers corrected.}
+\includegraphics[width=0.66\textwidth]{figures/fig_s1_th_L035.pdf}
+\caption[Axial linear-power shape with and without the end-layer correction]{Axial linear-power shape from the OpenMC tally, with the 18 fuel-bearing layers spread evenly over the heated length (original) and placed at their fuel positions with the partial end layers corrected.}
 \label{fig:th035}
 \end{figure}
 
@@ -142,20 +115,20 @@ Figure~\ref{fig:scans} shows the full power scans: the peak fuel centreline temp
 \begin{figure}[p]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_power_scans.pdf}
-\caption{Power scans of the six cases in the three thermal-model versions: (a)--(c) peak fuel centreline temperature, with the \SI{650}{\celsius} (dashed) and \SI{600}{\celsius} (dotted) limits; (d)--(f) minimum derated CHF ratio (logarithmic scale), with the required 1.35 (dashed). The vertical dotted line marks the assumed \SI{0.2}{\mega\watt}.}
+\caption[Power scans of all cases and model versions]{Power scans of the six cases in the three thermal-model versions: (a)--(c) peak fuel centreline temperature, with the \SI{650}{\celsius} (dashed) and \SI{600}{\celsius} (dotted) limits; (d)--(f) minimum derated CHF ratio (logarithmic scale), with the required 1.35 (dashed). The vertical dotted line marks the assumed \SI{0.2}{\mega\watt}.}
 \label{fig:scans}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_s1_allowable.pdf}
-\caption{Allowable channel power, set by the fuel centreline temperature, for (a) the \SI{650}{\celsius} and (b) the \SI{600}{\celsius} limit, for each case and thermal-model version. The dotted line marks the assumed \SI{0.2}{\mega\watt}.}
+\caption[Allowable channel power]{Allowable channel power, set by the fuel centreline temperature, for (a) the \SI{650}{\celsius} and (b) the \SI{600}{\celsius} limit, for each case and thermal-model version. The dotted line marks the assumed \SI{0.2}{\mega\watt}.}
 \label{fig:allowable}
 \end{figure}
 
 \begin{table}[t]
 \centering\small
-\caption{Allowable channel power (MW) at the \SI{650}{\celsius} and \SI{600}{\celsius} fuel-centreline limits, by linear interpolation of the power scans. In every case the fuel limit is reached before the interface and CHF limits.}
+\caption[Allowable channel power at the two fuel limits]{Allowable channel power (MW) at the \SI{650}{\celsius} and \SI{600}{\celsius} fuel-centreline limits, by linear interpolation of the power scans. In every case the fuel limit is reached before the interface and CHF limits.}
 \label{tab:allowable}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
@@ -168,24 +141,38 @@ Case & \SI{650}{\celsius} & \SI{600}{\celsius} & \SI{650}{\celsius} & \SI{600}{\
 \end{tabular}
 \end{table}
 
+\subsection{What controls the fuel temperature}\label{sec:tornado}
+The sensitivity cases above vary only the gap conductance and the power shape. Figure~\ref{fig:tornado} ranks ten assumptions of the corrected \SI{0.35}{\metre} model, each moved one at a time to a low and a high value (Section~\ref{sec:thmethods}). The base case reaches \SI{550}{\celsius} at \SI{0.2}{\mega\watt} and \SI{650}{\celsius} at \SI{0.285}{\mega\watt}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_s1_tornado.pdf}
+\caption[One-at-a-time sensitivity of the thermal model]{One-at-a-time sensitivity of the corrected \SI{0.35}{\metre} thermal model: change from the base case in (a) the peak fuel-centreline temperature at \SI{0.2}{\mega\watt} and (b) the channel power at which it reaches \SI{650}{\celsius}. Blue: low setting; orange: high setting; the labels give the setting. Parameters are sorted by their effect on the temperature. The CHF derating factor changes only the CHF ratio and is not shown.}
+\label{fig:tornado}
+\end{figure}
+
+The gap conductance dominates by a wide margin. At \SI{5000}{\watt\per\metre\squared\per\kelvin} the peak rises by \SI{146}{\kelvin} to \SI{696}{\celsius}, and the allowable power falls to \SI{0.176}{\mega\watt}; at \SI{25000}{\watt\per\metre\squared\per\kelvin} it falls by \SI{29}{\kelvin}. The fuel conductivity comes next ($+36$ and \SI{-22}{\kelvin} for $\mp25\%$), followed by the power shape (cosine, \SI{+50}{\kelvin}), the hot-channel factor (\SI{+47}{\kelvin}), the pressure ($-22$ and \SI{+12}{\kelvin} at 7 and \SI{12}{\mega\pascal}) and the clad conductivity ($+17$ and \SI{-10}{\kelvin}). Over all 19 settings the peak at \SI{0.2}{\mega\watt} lies between \SI{521}{\celsius} and \SI{696}{\celsius}, and the allowable power between \SI{0.176}{\mega\watt} and \SI{0.325}{\mega\watt}.
+
+The three assumptions on the coolant side, the inlet temperature, the exit quality and the share of heat kept by the coolant, do not change the peak fuel temperature at all. They change the mass flow, but the hottest node lies at the inlet end of the fuel, where the clad surface is already in nucleate boiling. There the wall temperature is the saturation temperature plus the Thom superheat (Eq.~\ref{eq:thom}), which depends on the pressure and the heat flux but not on the flow or the bulk temperature. The fuel temperature is therefore the saturation temperature plus the Thom superheat plus the three conduction steps, which is why the pressure acts through $T_{\mathrm{sat}}$ and the conduction inputs dominate. The coolant-side inputs act only on the CHF ratio at \SI{0.2}{\mega\watt}, which stays between 4.39 and 10.20 over all settings.
+
+\paragraph{The assumed operating point.} The mass flux of the base case, \SI{188}{\kilo\gram\per\metre\squared\per\second}, is about an order of magnitude below that of power-reactor fuel channels~\citep{todreas2012}. It follows from two assumptions: a \SI{100}{\celsius} inlet and an exit quality of 0.07, which together require a large enthalpy rise per kilogram and hence a small flow. The liquid Reynolds number is then 2,428 to 8,164, below the validity range of Dittus--Boelter and, at the inlet, close to laminar flow. With a \SI{280}{\celsius} inlet the same power needs \SI{762}{\kilo\gram\per\metre\squared\per\second}, the Reynolds number rises to between 28,578 and 33,038, inside the correlation's range, and the CHF ratio falls to 4.39, still above 1.35. That CHF ratio is reached at \SI{0.476}{\mega\watt}, well beyond the fuel limit. The conclusion that the fuel temperature, not CHF, limits the channel therefore holds across the operating points examined, but the result that the flow does not matter rests on the model's choice of the lower of the single-phase and Thom wall temperatures in highly subcooled water. A resolved flow model is needed to confirm it (Section~\ref{sec:season2}).
+
 \subsection{Consistency between the neutronics and thermal models}\label{sec:consistency}
-Table~\ref{tab:consist} compares the temperatures assumed in OpenMC with those computed by the thermal model. The coolant and clad temperatures are consistent. The OpenMC fuel temperature (\SI{900}{\kelvin}) exceeds the computed peak centreline temperature (\SI{759}{\kelvin}). Because the fuel-temperature coefficient of a natural-uranium lattice is negative through $^{238}$U Doppler broadening~\citep{lamarsh2001}, using \SI{900}{\kelvin} understates $\kinf$ slightly. The graphite and \DtwoO{} temperatures could not be checked. The \SI{294}{\kelvin} \DtwoO{} is inconsistent with the assumed 10\% heat share, and warmer, less dense \DtwoO{} would reduce the annulus's contribution.
+Table~\ref{tab:consist} compares the temperatures and densities assumed in OpenMC with those computed by the thermal model. The clad temperature is consistent. The coolant is not: OpenMC uses saturated liquid at \SI{311}{\celsius} along the whole channel (\SI{688}{\kilo\gram\per\metre\cubed}), whereas in the thermal model the bulk water enters at \SI{100}{\celsius}, has no void in 94\% of the nodes and has a mean density of \SI{824}{\kilo\gram\per\metre\cubed} (corrected \SI{0.35}{\metre} model). The denser, colder water absorbs more neutrons, so with the positive void slope OpenMC overstates $\kinf$, by about \SI{503}{\pcm} to first order (Section~\ref{sec:bias}). The OpenMC fuel temperature (\SI{900}{\kelvin}) exceeds the computed peak centreline temperature (\SI{759}{\kelvin}). Because the fuel-temperature coefficient of a natural-uranium lattice is negative through $^{238}$U Doppler broadening~\citep{lamarsh2001}, using \SI{900}{\kelvin} understates $\kinf$ slightly. The graphite and \DtwoO{} temperatures could not be checked. The \SI{294}{\kelvin} \DtwoO{} is inconsistent with the assumed 10\% heat share, and warmer, less dense \DtwoO{} would reduce the annulus's contribution.
 
 \begin{table}[h]
 \centering\small
-\caption{Temperatures assumed in OpenMC versus thermal-hydraulic results (base case).}
+\caption[OpenMC inputs versus thermal-model results]{Temperatures and densities assumed in OpenMC versus thermal-hydraulic results (base case).}
 \label{tab:consist}
-\begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
 \toprule
 Region & OpenMC & Thermal model & Assessment \\
 \midrule
-Coolant & \SI{584}{\kelvin} (\SI{311}{\celsius}, saturation) & \SI{311}{\celsius} at exit & Consistent \\
+Coolant & Saturated liquid, \SI{584}{\kelvin}, \SI{688}{\kilo\gram\per\metre\cubed} throughout & \SIrange{103}{311}{\celsius}; mean \SI{824}{\kilo\gram\per\metre\cubed} & OpenMC density too low; $\kinf$ overstated (${\approx}\SI{503}{\pcm}$) \\
 Fuel & \SI{900}{\kelvin} (\SI{627}{\celsius}) & Peak centreline \SI{486}{\celsius} (\SI{550}{\celsius} at \SI{0.35}{\metre}, corrected) & OpenMC higher; $\kinf$ slightly understated \\
 Cladding & \SI{600}{\kelvin} (\SI{327}{\celsius}) & Surface 317, inner \SI{354}{\celsius} & Within computed range \\
 Graphite & \SI{700}{\kelvin} & Not calculated & Unverified \\
 \DtwoO{} & \SI{294}{\kelvin} & Not calculated & Inconsistent with 10\% heat share \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
 \end{table}

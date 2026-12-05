@@ -44,20 +44,50 @@ def write(name, text):
 LABEL = {r["label"]: r["label"] for r in H["versions"]}
 
 # ---------------------------------------------------------------- design history (main text)
+def changed(r, p):
+    """Short description of what differs from the previous version (geometry from the DAGMC facets)."""
+    if p is None:
+        return "first model"
+    out = []
+    if r["boundary"] != p["boundary"]:
+        out.append(f"{r['boundary']} boundary")
+    if bool(r["sab_used"]) != bool(p["sab_used"]):
+        out.append("$S(\\alpha,\\beta)$ added" if r["sab_used"] else "$S(\\alpha,\\beta)$ dropped")
+    if r["fuel"]["oxide"] != p["fuel"]["oxide"]:
+        out.append("oxide fuel" if r["fuel"]["oxide"] else "metal fuel")
+    elif r["fuel"]["density_g_cm3"] != p["fuel"]["density_g_cm3"]:
+        out.append(f"fuel density {p['fuel']['density_g_cm3']:g}$\\to${r['fuel']['density_g_cm3']:g}")
+    g, q = r.get("geometry"), p.get("geometry")
+    if g and q:
+        if abs(g["bbox_cm"][0] - q["bbox_cm"][0]) > 0.3:
+            out.append(f"width {q['bbox_cm'][0]:.1f}$\\to${g['bbox_cm'][0]:.1f}")
+        if abs(g["bbox_cm"][2] - q["bbox_cm"][2]) > 0.3:
+            out.append(f"height {q['bbox_cm'][2]:.1f}$\\to${g['bbox_cm'][2]:.1f}")
+        for key, nm in (("d2o_to_fuel", "D$_2$O"), ("graphite_to_fuel", "C"), ("h2o_to_fuel", "H$_2$O")):
+            a_, b_ = q[key], g[key]
+            if abs(b_ - a_) > 0.1 * max(abs(a_), abs(b_), 1e-9) and max(a_, b_) > 0:
+                out.append(f"{nm}/fuel {a_:.3g}$\\to${b_:.3g}")
+    return "; ".join(out[:3]) or "small changes"
+
+
 rows = []
+prev = None
 for r in H["versions"]:
     f = r["final"]
     bc = "vacuum" if r["boundary"] == "vacuum" else "reflective"
     sab = "yes" if r["sab_used"] else "no"
+    ch = changed(r, prev)
+    prev = r
     if f is None:
-        rows.append(f"{r['label']} & --- & {bc} & {fuel_desc(r['fuel'])} & {sab} & \\multicolumn{{3}}{{c}}{{inputs only, no statepoint kept}} \\\\")
+        rows.append(f"{r['label']} & --- & {bc} & {fuel_desc(r['fuel'])} & {sab} & \\multicolumn{{2}}{{c}}{{inputs only, no statepoint}} & {ch} \\\\")
         continue
     rows.append(f"{r['label']} & {date(f['date'])} & {bc} & {fuel_desc(r['fuel'])} & {sab} & "
-                f"{f['batches']}/{f['inactive']}/{f['particles']:,} & {kpm(f['k'], f['sd'])} & {minutes(f['runtime_s'])} \\\\")
+                f"{f['batches']}/{f['inactive']}/{f['particles']:,} & {kpm(f['k'], f['sd'])} & {ch} \\\\")
 b = M["baseline_hex"]
 rows.append("\\midrule")
 rows.append(f"final (hexagonal) & {date(b['date'])} & reflective & U metal, 19.05, 900~K & yes & "
-            f"{b['batches']}/{b['inactive']}/{b['particles']:,} & {kpm(b['k'], b['sd'])} & {b['runtime_s'] / 60:.1f} \\\\")
+            f"{b['batches']}/{b['inactive']}/{b['particles']:,} & {kpm(b['k'], b['sd'])} & "
+            f"metal fuel; Zr tubes; graphite carrier \\\\")
 write("design_history", "\n".join(rows).replace(",", "{,}") + "\n")
 
 # ---------------------------------------------------------------- design geometry and flux shape (appendix)
@@ -152,4 +182,43 @@ spec = [("Height of the hottest node (mm)", lambda t: f"{t['z_peak_mm']:.1f}"),
         ("Minimum derated CHFR; height (mm)", lambda t: f"{t['chf_margin_derated_min']:.2f}; {t['z_chf_min_mm']:.1f}")]
 rows = [f"{lab} & " + " & ".join(fn(TD[v]) for v in V) + " \\\\" for lab, fn in spec]
 write("thermal_detail", "\n".join(rows) + "\n")
+# ---------------------------------------------------------------- all thermal cases, three model versions (main text)
+TC = {"L040": {c["case"]: {k: float(v) for k, v in c.items() if k not in ("case", "checks_passed")} for c in M["thermal"]["cases"]},
+      "L035": M["v3"]["thermal_L035"]["cases"], "L035_endcorr": M["v3"]["thermal_L035_endcorr"]["cases"]}
+TCASE = [("base", "Base (OpenMC shape, $h_{\\mathrm{gap}}=15{,}000$)"), ("nodes_100", "100 axial nodes"),
+         ("gap_10000", "$h_{\\mathrm{gap}} = 10{,}000$"), ("gap_5000", "$h_{\\mathrm{gap}} = 5{,}000$"),
+         ("hot_1.2", "Hot channel $\\times1.2$"), ("cosine_axial", "Cosine axial shape"),
+         ("cosine_hot1.2", "Cosine + hot channel $\\times1.2$")]
+rows = []
+for c, lab in TCASE:
+    a, b_, e = (TC[v][c] for v in ("L040", "L035", "L035_endcorr"))
+    rows.append(f"{lab} & {a['exit_x']:.3f} & {a['T_fuel_centre_max_C']:.1f} & {b_['T_fuel_centre_max_C']:.1f} & "
+                f"{e['T_fuel_centre_max_C']:.1f} & {a['T_clad_in_max_C']:.1f} & {e['T_clad_in_max_C']:.1f} & "
+                f"{a['CHF_margin_derated']:.2f} & {e['CHF_margin_derated']:.2f} \\\\")
+write("thermal_cases", "\n".join(rows) + "\n")
+
+# ---------------------------------------------------------------- verification of the channel model (appendix)
+VF = S1["th_verification"]
+E = VF["max_abs_err"]
+sc = VF["steps_closed_K"]
+
+
+def e_(x):
+    if x == 0:
+        return "0"
+    m_, x_ = f"{x:.1e}".split("e")
+    return f"${m_}\\times10^{{{int(x_)}}}$"
+
+
+rows = [f"Mass flow (kg/s) & \\num{{{VF['mdot_closed_kg_s']:.4f}}} & \\num{{{VF['mdot_model_kg_s']:.4f}}} & {e_(abs(VF['mdot_rel_diff']))} (relative) \\\\",
+        f"Enthalpy along the channel (kJ/kg) & linear & 50 nodes & {e_(E['h'])} \\\\",
+        f"Bulk water temperature (K) & IAPWS-97 at $h(z)$ & 50 nodes & {e_(E['T_bulk'])} \\\\",
+        f"Wall heat-transfer coefficient & Dittus--Boelter & 50 nodes & {e_(E['h_conv_rel'])} (relative) \\\\",
+        f"Temperature rise across cladding (K) & {sc['clad']:.3f} & 50 nodes & {e_(E['clad'])} \\\\",
+        f"Temperature rise across gap (K) & {sc['gap']:.3f} & 50 nodes & {e_(E['gap'])} \\\\",
+        f"Fuel centre $-$ surface (K) & {sc['fuel']:.3f} & 50 nodes & {e_(E['fuel'])} \\\\",
+        f"Fuel centre temperature (K) & sum of the above & 50 nodes & {e_(E['T_centre'])} \\\\",
+        f"Gravity pressure drop (Pa) & {VF['dp_gravity_closed_Pa']:.1f} & {VF['dp_gravity_model_Pa']:.1f} & {e_(abs(VF['dp_gravity_rel_diff']))} (relative) \\\\",
+        f"Friction pressure drop (Pa) & {VF['dp_friction_closed_Pa']:.2f} & {VF['dp_friction_model_Pa']:.2f} & {e_(abs(VF['dp_friction_rel_diff']))} (relative) \\\\"]
+write("th_verification", "\n".join(rows) + "\n")
 print("tables written to", OUT)

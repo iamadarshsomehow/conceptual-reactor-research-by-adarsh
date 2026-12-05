@@ -9,14 +9,16 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[margin=2.4cm]{geometry}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage[section]{placeins}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{multirow}
 \usepackage{array}
-\usepackage[separate-uncertainty=true,group-separator={,},group-minimum-digits=4]{siunitx}
+\usepackage[separate-uncertainty=true,group-separator={,},group-minimum-digits=4,group-digits=integer]{siunitx}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{caption}
 \usepackage{subcaption}
@@ -42,7 +44,15 @@
 \definecolor{cblue}{HTML}{257DE0}
 \definecolor{corange}{HTML}{F47230}
 \definecolor{cgreen}{HTML}{00B894}
-\setlist{itemsep=1pt,topsep=3pt}
+% a more open page: line spacing, paragraph gaps, table rows, space around floats and headings
+\setstretch{1.2}
+\setlength{\parskip}{0.45em}
+\renewcommand{\arraystretch}{1.18}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{14pt}\makeatother % float pages fill from the top
+\setlength{\floatsep}{16pt plus 4pt minus 2pt}
+\setlength{\textfloatsep}{20pt plus 4pt minus 4pt}
+\setlength{\intextsep}{16pt plus 4pt minus 2pt}
+\setlist{itemsep=0.3em,topsep=0.4em}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small Hazra \& Sifath --- Season~1 report}
@@ -52,6 +62,9 @@
 \setlength{\headheight}{14pt}
 \titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2.6ex plus 1ex minus .2ex}{1.6ex plus .3ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus 1ex minus .2ex}{1.2ex plus .2ex}
+\titlespacing*{\paragraph}{0pt}{1.6ex plus .6ex minus .2ex}{0.8em}
 
 \title{\textbf{A natural-uranium, graphite--heavy-water dual-moderator pressure-tube lattice}\\[6pt]
 \Large Design evolution, Monte Carlo screening of criticality, moderator-drain and coolant-void reactivity, and a one-dimensional thermal-hydraulic envelope\\[8pt]
@@ -68,21 +81,23 @@
 
 \begin{abstract}
 \noindent
-Natural-uranium reactors avoid enrichment but need a moderator with very low parasitic capture. This report documents the complete first phase (``Season~1'') of a computational study of a pressure-tube lattice that fuels with metallic natural uranium, moderates mainly with hexagonal graphite blocks, places a limited \DtwoO{} inventory in an annulus around each fuel channel, and is cooled by boiling light water at \SI{10}{\mega\pascal}. It records the design evolution through 18 CAD versions: twelve bare-module runs with vacuum boundaries ($k$ between 0.047 and 0.381) and four reflective runs that rose from $\kinf = 0.99762$ to 1.02734, the switch to a reflected-cell $\kinf$ with an assumed 3\% leakage, and the final cell. Analysed with OpenMC/DAGMC and ENDF/B-VII.1, the final cell gives $\kinf = \num{1.05892 \pm 0.00053}$ (break-even leakage \SI{5.6}{\percent}). Draining the \DtwoO{} removes \SI{11529 \pm 70}{\pcm}; light water in its place gives $\kinf = 0.463$. Coolant voiding raises reactivity by \SI{+22.8 \pm 0.6}{\pcm} per percent void (\SI{+2432 \pm 91}{\pcm} at full void), whereas a simplified 2~wt\% RBMK-type cell shows no void effect distinguishable from zero; the coolant effect turns negative only once so much \DtwoO{} is lost that the lattice is subcritical. A one-dimensional channel model driven by the OpenMC power shape gives, at an assumed \SI{0.2}{\mega\watt} per 18-rod channel and the \SI{0.35}{\metre} fuel length with the partly filled end layers of the power tally corrected, a peak fuel temperature of \SI{550}{\celsius}; fuel temperature, not critical heat flux, limits the channel to \SIrange{0.176}{0.285}{\mega\watt}. All 54 retained statepoints (79.7 million active histories) and every input are archived, and every number here is extracted by script and audited. The results are single-cell, fresh-fuel, uncoupled and unvalidated; Season~2 will address these gaps.
+Natural-uranium reactors avoid enrichment but need a moderator with very low parasitic capture. This report documents the first phase (``Season~1'') of a computational study of a pressure-tube lattice fuelled with metallic natural uranium, moderated mainly by hexagonal graphite blocks with a limited \DtwoO{} annulus around each fuel channel, and cooled by boiling light water at \SI{10}{\mega\pascal}. Eighteen CAD versions led to the final cell: bare modules never exceeded $k = 0.381$, and the reflective $\kinf$ rose from 0.99762 to 1.02734 before the final design. With OpenMC/DAGMC and ENDF/B-VII.1 the final cell gives $\kinf = \num{1.05892 \pm 0.00053}$. Two input simplifications, a coolant density below the channel mean and 0.73~at.\% rather than 0.720~at.\% $^{235}$U, are estimated to overstate this by about \SI{942}{\pcm}, which lowers the break-even leakage from \SI{5.6}{\percent} to about \SI{4.6}{\percent}. Draining the \DtwoO{} removes \SI{11529 \pm 70}{\pcm}. Coolant voiding adds \SI{23.4 \pm 0.8}{\pcm} per percent void, at least 14 times the largest change in a simplified 2~wt\% RBMK-type cell computed the same way. The coolant effect stays positive wherever the lattice with 3\% leakage is critical. A one-dimensional channel model driven by the OpenMC power shape gives a peak fuel temperature of \SI{550}{\celsius} at an assumed \SI{0.2}{\mega\watt} per 18-rod channel. Fuel temperature, not critical heat flux, limits the channel to \SIrange{0.176}{0.285}{\mega\watt}, and the gap conductance and fuel conductivity control it. All 54 retained statepoints and every input are archived, and every number is extracted by script and audited. The results are single-cell, fresh-fuel, uncoupled and unvalidated.
 \end{abstract}
 
 \noindent\textbf{Keywords:} natural uranium; dual moderation; graphite; heavy water; coolant void reactivity; OpenMC; DAGMC; pressure-tube reactor; critical heat flux; design history; reproducibility
 
+\clearpage
 \paragraph{Highlights.}
 \begin{itemize}
 \item A natural-uranium metal lattice moderated by graphite plus a \DtwoO{} annulus reaches $\kinf = \num{1.05892 \pm 0.00053}$ (OpenMC/DAGMC, ENDF/B-VII.1).
 \item The \DtwoO{} annulus is worth \SI{-11529 \pm 70}{\pcm} ($17.7\beta$); filling it with light water instead gives $\kinf = 0.463$.
-\item Coolant-void reactivity is \SI{+22.8 \pm 0.6}{\pcm} per percent void; a 2~wt\% RBMK-type cell computed the same way shows none.
+\item Coolant-void reactivity is \SI{+23.4 \pm 0.8}{\pcm} per percent void, at least 14 times the largest change in a 2~wt\% RBMK-type cell computed the same way.
+\item Two input simplifications are estimated to overstate $\kinf$ by about \SI{942}{\pcm}; the break-even leakage falls from \SI{5.6}{\percent} to \SI{4.6}{\percent}.
 \item Eighteen design versions are documented: bare modules (vacuum boundary) never exceeded $k = 0.381$; the reflective $\kinf$ rose by \SI{5803}{\pcm} from version v10 to the final cell.
-\item At the \SI{0.35}{\metre} fuel length, fuel temperature limits the channel to \SIrange{0.176}{0.285}{\mega\watt}; 0.2~MW lies outside the \SI{650}{\celsius} envelope in two of six cases.
+\item At the \SI{0.35}{\metre} fuel length, fuel temperature limits the channel to \SIrange{0.176}{0.285}{\mega\watt}; 0.2~MW lies outside the \SI{650}{\celsius} envelope in two of six cases. Gap conductance and fuel conductivity, not the flow-side assumptions, control the peak fuel temperature.
 \end{itemize}
 
-\paragraph{Plain-language summary.} Reactors that run on unenriched uranium need a moderator that slows neutrons without absorbing them. Heavy water does this best but is expensive. We tested, by computer simulation, a single repeating block of a reactor that uses mostly cheap graphite and only a thin layer of heavy water around each fuel channel. The block took eighteen design attempts to get right; the final one can sustain a chain reaction, and removing the heavy water shuts the reaction down strongly. However, if the cooling water boils away, the reaction speeds up noticeably, much more than in a comparable model of the Chernobyl-type (RBMK) reactor. This positive ``void'' behaviour is the main problem the design would have to solve before it could be considered further. The cooling calculation shows that the fuel, not the water, sets how much power one channel can make. This report collects everything done in this first phase so that the second phase can start from a complete and checkable record.
+\paragraph{Plain-language summary.} Reactors that run on unenriched uranium need a moderator that slows neutrons without absorbing them. Heavy water does this best but is expensive. We tested, by computer simulation, a single repeating block of a reactor that uses mostly cheap graphite and only a thin layer of heavy water around each fuel channel. The block took eighteen design attempts to get right; the final one would sustain a chain reaction in a very large core, and removing the heavy water shuts the reaction down strongly. However, if the cooling water boils away, the reaction speeds up noticeably, much more than in a comparable model of the Chernobyl-type (RBMK) reactor. This positive ``void'' behaviour is the main problem the design would have to solve before it could be considered further. The cooling calculation shows that the fuel, not the water, sets how much power one channel can make. This report collects everything done in this first phase so that the second phase can start from a complete and checkable record.
 
 \begin{figure}[h]
 \centering
@@ -106,6 +121,7 @@ Natural-uranium reactors avoid enrichment but need a moderator with very low par
 \input{sections/s7_discussion}
 \input{sections/s8_backmatter}
 
+\clearpage
 \appendix
 \input{sections/s9_appendix}
 

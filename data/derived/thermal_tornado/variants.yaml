@@ -1,0 +1,83 @@
+base_config: ../thermal_L035_endcorr/config.yaml
+powers_MW:
+- 0.05
+- 0.075
+- 0.1
+- 0.125
+- 0.15
+- 0.175
+- 0.2
+- 0.225
+- 0.25
+- 0.275
+- 0.3
+- 0.325
+- 0.35
+- 0.375
+- 0.4
+- 0.425
+- 0.45
+- 0.475
+- 0.5
+reference_power_MW: 0.2
+variants:
+  gap:
+    section: geometry
+    key: gap_conductance_W_m2K
+    low: 5000
+    high: 25000
+    label: Gap conductance (W/m$^2$K)
+  k_fuel:
+    section: materials
+    key: fuel_conductivity_W_mK
+    low: 22.5
+    high: 37.5
+    label: Fuel conductivity (W/m K)
+  k_clad:
+    section: materials
+    key: clad_conductivity_W_mK
+    low: 15
+    high: 25
+    label: Clad conductivity (W/m K)
+  frac:
+    section: power_shape
+    key: fraction_to_coolant
+    low: 0.8
+    high: 1.0
+    label: Heat share kept by the coolant
+  x_exit:
+    section: operating_point
+    key: target_exit_quality
+    low: 0.03
+    high: 0.12
+    label: Exit quality
+  T_in:
+    section: operating_point
+    key: inlet_temp_C
+    low: 60.0
+    high: 280.0
+    label: Inlet temperature (C)
+  pressure:
+    section: operating_point
+    key: pressure_MPa
+    low: 7.0
+    high: 12.0
+    label: Pressure (MPa)
+  chf_derate:
+    section: limits
+    key: chf_derating_factor
+    low: 0.4
+    high: 0.7
+    label: CHF derating factor
+  peaking:
+    section: power_shape
+    key: radial_peaking
+    low: null
+    high: 1.2
+    label: Hot-channel factor
+  shape:
+    section: power_shape
+    key: axial_shape
+    low: null
+    high: cosine
+    label: Axial shape (OpenMC / cosine)

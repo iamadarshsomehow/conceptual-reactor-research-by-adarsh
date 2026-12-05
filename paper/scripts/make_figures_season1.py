@@ -53,7 +53,7 @@ MAT_LABEL = {"fuel": "fuel", "clad": "Zr cladding", "h20": "H$_2$O coolant", "pr
 
 
 def save(fig, name):
-    fig.savefig(f"{FIG}/{name}.pdf")
+    fig.savefig(f"{FIG}/{name}.pdf", metadata={"CreationDate": None})  # no timestamp: same data, same file
     fig.savefig(f"{FIG}/{name}.png", dpi=250)
     plt.close(fig)
 
@@ -444,7 +444,7 @@ for col, (k, (name, _, _)) in enumerate(VARIANT.items()):
     axs[1, col].set_yticks([1.35, 2, 3, 5, 10, 20, 30])
     axs[1, col].set_yticklabels(["1.35", "2", "3", "5", "10", "20", "30"])
     axs[1, col].minorticks_off()
-    axs[0, col].set_ylim(380, 1000)
+    axs[0, col].set_ylim(380, 20 * np.ceil(max(r["T_fuel_centre_C"] for kk in VARIANT for r in PS[kk]) / 20) + 20)
     panel(axs[0, col], f"({'abc'[col]})", x=-0.2)
     panel(axs[1, col], f"({'def'[col]})", x=-0.2)
 axs[0, 0].set_ylabel("peak fuel centre temperature (°C)")
@@ -594,10 +594,311 @@ ax.set_title("thermal margin of one channel", fontsize=8.5)
 ax.legend(fontsize=6.3, loc="upper center", bbox_to_anchor=(0.45, -0.25), ncol=1)
 save(fig, "fig_s1_graphical_abstract")
 
+# =====================================================================================================================
+# Season 1.1: figures restyled from the v1/v2 papers (ported here; the v1/v2 figure files are not touched) and new ones
+# =====================================================================================================================
+
+
+def rd(path):
+    with open(path, encoding="utf-8-sig") as f:
+        return [{k: (v if k in ("wall_regime", "case") else float(v)) for k, v in r.items()} for r in csv.DictReader(f)]
+
+
+# ------------------------------------------------------------------ 18. generation-wise k of the hexagonal baseline
+kg = M["v2"]["k_generation"]
+kv = np.array(kg["values"])
+n_in = M["baseline_hex"]["inactive"]
+fig, ax = plt.subplots(figsize=(5.6, 2.6))
+ax.plot(np.arange(1, len(kv) + 1), kv, color=GREY, marker="o", ms=2.5, lw=0.7, label="single-generation $k$")
+ax.plot(np.arange(n_in + 1, len(kv) + 1), kg["running_mean"], color=BLUE, lw=1.6, label="running mean (active)")
+k0_, s0_ = M["baseline_hex"]["k"], M["baseline_hex"]["sd"]
+ax.axhspan(k0_ - s0_, k0_ + s0_, color=BLUE, alpha=0.15, lw=0, label="combined estimate $\\pm1\\sigma$")
+ax.axvline(n_in + 0.5, color=INK2, ls="--", lw=0.8)
+ax.text(n_in + 1.5, kv.max(), "active batches", fontsize=7.5, color=INK2, va="top")
+ax.set_xlabel("batch")
+ax.set_ylabel("$k_\\infty$")
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7.5)
+save(fig, "fig_s1_kgen")
+
+# ------------------------------------------------------------------ 19. radial flux and power maps (box baseline)
+rm_ = M["v2"]["radial_map"]
+ext = (rm_["lower_left"][0], rm_["upper_right"][0], rm_["lower_left"][1], rm_["upper_right"][1])
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.3))
+fl = np.array(rm_["flux_xy"])
+pw = np.ma.masked_less_equal(np.array(rm_["power_xy"]), 0)
+im0 = axs[0].imshow(fl, origin="lower", extent=ext, cmap="Blues", vmin=fl[fl > 0].min(), vmax=1)
+fig.colorbar(im0, ax=axs[0], fraction=0.046, pad=0.03, label="flux / maximum")
+im1 = axs[1].imshow(pw, origin="lower", extent=ext, cmap="Oranges")
+fig.colorbar(im1, ax=axs[1], fraction=0.046, pad=0.03, label="power per cell / mean")
+for ax, t, lab in ((axs[0], "total flux, height-integrated", "(a)"), (axs[1], "fission power (fuel bundle)", "(b)")):
+    th = np.linspace(0, 2 * np.pi, 7) + np.pi / 6
+    ax.plot(M["geometry"]["hex_edge_cm"] * np.cos(th), M["geometry"]["hex_edge_cm"] * np.sin(th), color=INK2, lw=0.8)
+    for rr in (3.409, 7.70, 9.0):
+        ax.add_patch(plt.Circle((0, 0), rr, fill=False, color=INK2, lw=0.6, ls=":"))
+    ax.set_xlabel("$x$ (cm)")
+    ax.set_ylabel("$y$ (cm)")
+    ax.set_title(t, fontsize=8.5)
+    ax.grid(False)
+    panel(ax, lab, x=-0.25)
+axs[1].set_xlim(-6, 6)
+axs[1].set_ylim(-6, 6)
+fig.tight_layout(w_pad=2.0)
+save(fig, "fig_s1_radial_map")
+
+# ------------------------------------------------------------------ 20. D2O drain and LOCA: k and reactivity
+dr_, lo_, box_ = M["drain_hex"], M["loca_hex"], M["box_model"]
+CI = S1["crossing_intervals"]
+kc_ = 1 / 0.97
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0))
+ax = axs[0]
+x_ = [r["level_pct"] for r in dr_]
+ax.errorbar(x_, [r["k"] for r in dr_], [r["sd"] for r in dr_], color=BLUE, marker="o", ms=4, capsize=2, label="D$_2$O drained")
+ax.errorbar(x_, [r["k"] for r in lo_], [r["sd"] for r in lo_], color=ORANGE, marker="s", ms=4, ls="--", capsize=2,
+            label="D$_2$O + H$_2$O (LOCA)")
+ax.errorbar([0] + [r["drained_pct"] for r in box_["d2o_drain"]], [box_["baseline_hi"]["k"]] + [r["k"] for r in box_["d2o_drain"]],
+            [box_["baseline_hi"]["sd"]] + [r["sd"] for r in box_["d2o_drain"]], color=GREEN, marker="^", ms=4, mfc="white",
+            ls=":", capsize=2, label="D$_2$O drained, box model")
+ax.axhline(1.0, color=INK2, lw=0.8)
+ax.axhline(kc_, color=INK2, lw=0.8, ls="--")
+ax.text(100, 1.0 + 0.003, "$k_\\infty=1$", ha="right", va="bottom", fontsize=7.5, color=INK2)
+ax.text(100, kc_ + 0.003, "$k_\\infty=1/0.97$", ha="right", va="bottom", fontsize=7.5, color=INK2)
+for key, y_ in (("drain_keff1_3pct", kc_), ("drain_kinf1", 1.0)):
+    iv = CI["intervals"][key]
+    ax.plot([iv["p2_5"], iv["p97_5"]], [y_, y_], color=RED, lw=6, solid_capstyle="butt", zorder=6)
+ax.set_xlabel("D$_2$O inventory removed (%)")
+ax.set_ylabel("$k_\\infty$")
+ax.legend(loc="lower left", fontsize=7)
+panel(ax, "(a)", x=-0.2)
+ax = axs[1]
+ax.errorbar(x_, [r["drho_pcm"] for r in dr_], [r["drho_err_pcm"] for r in dr_], color=BLUE, marker="o", ms=4, capsize=2)
+ax.errorbar(x_, [r["drho_pcm"] for r in lo_], [r["drho_err_pcm"] for r in lo_], color=ORANGE, marker="s", ms=4, ls="--", capsize=2)
+ax.errorbar([r["drained_pct"] for r in box_["d2o_drain"]], [r["drho_pcm"] for r in box_["d2o_drain"]],
+            [r["err_pcm"] for r in box_["d2o_drain"]], color=GREEN, marker="^", ms=4, mfc="white", ls=":", capsize=2)
+ax.axhline(0, color=INK2, lw=0.8)
+ax.set_xlabel("D$_2$O inventory removed (%)")
+ax.set_ylabel("$\\Delta\\rho$ from 0 % (pcm)")
+panel(ax, "(b)", x=-0.24)
+fig.tight_layout(w_pad=1.5)
+save(fig, "fig_s1_drain")
+
+# ------------------------------------------------------------------ 21. coolant void: proposed cell and RBMK-type cell
+G_ = S1["void_slope_gls"]
+fig, ax = plt.subplots(figsize=(5.6, 3.4))
+vs_ = box_["void_sweep"]
+ax.errorbar([0] + [r["void_pct"] for r in vs_], [0] + [r["drho_vs_hi_baseline_pcm"] for r in vs_],
+            [0] + [r["err_vs_hi_baseline_pcm"] for r in vs_], color=BLUE, marker="o", ms=4, capsize=2, ls="none",
+            label="proposed cell (U metal, 10 MPa)")
+rq_ = M["rbmk"]["quick_sweep"]
+ax.errorbar([r["void_pct"] for r in rq_], [r["drho_pcm"] for r in rq_], [r["err_pcm"] for r in rq_], color=ORANGE,
+            marker="s", ms=4, capsize=2, ls="none", label="RBMK-type cell (2 wt% UO$_2$, 7 MPa)")
+xx_ = np.array([0, 100])
+ax.plot(xx_, G_["proposed_pcm_per_pct_void"] * xx_, color=BLUE, lw=1.0, label="GLS fit through the origin")
+ax.plot(xx_, G_["rbmk_pcm_per_pct_void"] * xx_, color=ORANGE, lw=1.0, ls="--")
+ax.errorbar([20], [box_["void020_hi_drho_pcm"]], [box_["void020_hi_drho_err_pcm"]], color=BLUE, marker="*", ms=10,
+            ls="none", mfc="white", label="higher-statistics reruns at 20 %")
+hi_ = M["rbmk"]["hi_stats"]
+ax.errorbar([20], [hi_["drho_pcm"]], [hi_["err_pcm"]], color=ORANGE, marker="*", ms=10, ls="none", mfc="white")
+ax.axhline(0, color=INK2, lw=0.8)
+ax.axhline(650, color=INK2, lw=0.8, ls=":")
+ax.text(1, 690, "$\\beta(^{235}\\mathrm{U})\\approx 650$ pcm", fontsize=7.5, color=INK2, va="bottom")
+ax.set_xlabel("coolant void fraction (%)")
+ax.set_ylabel("$\\Delta\\rho$ from 0 % void (pcm)")
+ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.9), fontsize=7)
+save(fig, "fig_s1_void")
+
+# ------------------------------------------------------------------ 22. thermal: base-case channel profiles (0.40 m model)
+TH_ = f"{RAW}/thermal"
+ch_ = rd(f"{TH_}/cases/base/channel_results.csv")
+cos_ = rd(f"{TH_}/cases/cosine_axial/channel_results.csv")
+z_ = np.array([r["z_m"] for r in ch_]) * 1e3
+fig, axs = plt.subplots(2, 2, figsize=(7.2, 5.4))
+ax = axs[0, 0]
+ax.plot(z_, [r["rel_power"] for r in ch_], color=BLUE, marker="o", ms=2.5, label="OpenMC shape (50 nodes)")
+ax.plot([r["z_m"] * 1e3 for r in cos_], [r["rel_power"] for r in cos_], color=ORANGE, ls="--", label="cosine alternative")
+ax.axhline(1, color=INK2, lw=0.8)
+ax.set_xlabel("distance from inlet (mm)")
+ax.set_ylabel("relative linear power")
+ax.legend(loc="lower center", fontsize=7)
+panel(ax, "(a)", x=-0.2)
+ax = axs[0, 1]
+seq = ["#fbc6a4", "#f47230", "#b8461a", "#6e2508"]
+for key, lab, c in (("T_water_C", "bulk coolant", seq[0]), ("T_wall_C", "clad outer", seq[1]),
+                    ("T_clad_inner_C", "clad inner", seq[2]), ("T_fuel_centre_C", "fuel centre", seq[3])):
+    ax.plot(z_, [r[key] for r in ch_], color=c, label=lab)
+for v, ls in ((650, "--"), (600, ":"), (550, "-.")):
+    ax.axhline(v, color=INK2, lw=0.8, ls=ls)
+    ax.text(398, v + 4, f"{v} °C", ha="right", va="bottom", fontsize=7, color=INK2)
+ax.set_ylim(80, 700)
+ax.set_xlabel("distance from inlet (mm)")
+ax.set_ylabel("temperature (°C)")
+ax.legend(loc="lower right", fontsize=7, ncol=2)
+panel(ax, "(b)", x=-0.2)
+ax = axs[1, 0]
+ax.plot(z_, [max(r["quality"], 0) for r in ch_], color=BLUE, label="equilibrium quality $x$")
+ax.plot(z_, [r["void_fraction"] for r in ch_], color=GREEN, ls="--", label="void fraction $\\alpha$")
+ax.set_xlabel("distance from inlet (mm)")
+ax.set_ylabel("quality or void fraction")
+ax.legend(loc="upper left", fontsize=7)
+panel(ax, "(c)", x=-0.2)
+ax = axs[1, 1]
+ax.semilogy(z_, [r["CHF_margin_raw"] for r in ch_], color=BLUE, label="Biasi, raw")
+ax.semilogy(z_, [r["CHF_margin_derated"] for r in ch_], color=ORANGE, ls="--", label="Biasi × 0.5")
+ax.axhline(1.35, color=INK2, lw=0.8, ls=":")
+ax.text(395, 1.45, "required 1.35", fontsize=7, color=INK2, va="bottom", ha="right")
+ax.set_ylim(1, 60)
+ax.set_xlabel("distance from inlet (mm)")
+ax.set_ylabel("CHF ratio")
+ax.legend(loc="upper right", fontsize=7)
+panel(ax, "(d)", x=-0.2)
+fig.tight_layout()
+save(fig, "fig_s1_th_profiles")
+
+# ------------------------------------------------------------------ 23. thermal: case temperatures at 0.2 MW (0.40 m model)
+tc_ = {c["case"]: c for c in M["thermal"]["cases"]}
+lab_ = {"base": "base", "nodes_100": "100 nodes", "gap_10000": "gap 10,000", "gap_5000": "gap 5,000",
+        "hot_1.2": "hot channel ×1.2", "cosine_axial": "cosine shape", "cosine_hot1.2": "cosine + hot ×1.2"}
+order_ = ["base", "nodes_100", "gap_10000", "hot_1.2", "cosine_axial", "gap_5000", "cosine_hot1.2"]
+fig, ax = plt.subplots(figsize=(5.4, 2.9))
+y_ = np.arange(len(order_))[::-1]
+ax.hlines(y_, [float(tc_[c]["T_clad_in_max_C"]) for c in order_], [float(tc_[c]["T_fuel_centre_max_C"]) for c in order_],
+          color="#d0d0d0", lw=2)
+ax.plot([float(tc_[c]["T_clad_in_max_C"]) for c in order_], y_, "s", color=GREEN, ms=6, mec="white", label="peak clad inner")
+ax.plot([float(tc_[c]["T_fuel_centre_max_C"]) for c in order_], y_, "o", color=ORANGE, ms=6, mec="white", label="peak fuel centre")
+for v, ls in ((650, "--"), (600, ":"), (550, "-.")):
+    ax.axvline(v, color=INK2, lw=0.8, ls=ls)
+ax.set_yticks(y_)
+ax.set_yticklabels([lab_[c] for c in order_])
+ax.set_xlabel("temperature at 0.2 MW per channel (°C)")
+ax.set_xlim(320, 680)
+ax.grid(axis="y", visible=False)
+ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, fontsize=7.5)
+save(fig, "fig_s1_th_sensitivity")
+
+# ------------------------------------------------------------------ 24. thermal: axial linear-power shape at 0.35 m
+V3_ = M["v3"]
+fig, ax = plt.subplots(figsize=(4.6, 2.8))
+for key, lab, col, ls in (("thermal_L035", "layers spread evenly (original)", ORANGE, "--"),
+                          ("thermal_L035_endcorr", "end layers corrected", GREEN, "-")):
+    ax.plot(V3_[key]["profile_z_over_L"], V3_[key]["profile_rel_power"], color=col, lw=1.6, ls=ls, label=lab)
+ax.axhline(1.0, color=INK2, lw=0.8)
+ax.set_xlabel("position along the fuel, $z/L$")
+ax.set_ylabel("relative linear power")
+ax.set_xlim(0, 1)
+ax.legend(loc="upper center", fontsize=7.5)
+save(fig, "fig_s1_th_L035")
+
+# ------------------------------------------------------------------ 25. thermal: one-at-a-time sensitivity (tornado)
+TO = S1["th_tornado"]
+rank = [p for p in TO["rank_by_T_fuel"] if TO["parameters"][p]["span_T_fuel_K"] > 0 or p in ("T_in", "x_exit", "frac")]
+rank = [p for p in rank if p != "chf_derate"]
+fmt = {"gap": "{:,.0f}", "k_fuel": "{:g}", "k_clad": "{:g}", "frac": "{:g}", "x_exit": "{:g}", "T_in": "{:g}",
+       "pressure": "{:g}", "peaking": "{:g}", "shape": "{}"}
+short = {"gap": "gap conductance", "k_fuel": "fuel conductivity", "k_clad": "clad conductivity",
+         "frac": "heat share to coolant", "x_exit": "exit quality", "T_in": "inlet temperature", "pressure": "pressure",
+         "peaking": "hot-channel factor", "shape": "axial shape"}
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.3), sharey=True)
+yy = np.arange(len(rank))[::-1]
+for ax, key, base_v, unit, lab in ((axs[0], "dT_fuel_K", TO["base"]["T_fuel_0p2_C"], "K", "(a)"),
+                                   (axs[1], "dP650_MW", TO["base"]["P_fuel_650C"], "MW", "(b)")):
+    for yi, p in zip(yy, rank):
+        P_ = TO["parameters"][p]
+        for side, c in (("low", BLUE), ("high", ORANGE)):
+            if side in P_:
+                d_ = P_[side][key]
+                ax.barh(yi, d_, color=c, height=0.6, edgecolor="white", lw=0.6)
+                v_ = P_[side]["value"]
+                txt = fmt[p].format(v_) if not isinstance(v_, str) else v_
+                if abs(d_) > 1e-9:
+                    ax.text(d_ + (1 if d_ > 0 else -1) * (0.02 * (150 if unit == "K" else 0.15)), yi, txt, va="center",
+                            ha="left" if d_ > 0 else "right", fontsize=6.5, color=INK)
+                elif side == "high":
+                    ax.text(0.01 * (150 if unit == "K" else 0.15), yi, "no effect", va="center", fontsize=6.5, color=INK2)
+    ax.axvline(0, color=INK, lw=0.8)
+    ax.grid(axis="y", visible=False)
+    panel(ax, lab, x=-0.06 if lab == "(b)" else -0.5)
+axs[0].set_yticks(yy)
+axs[0].set_yticklabels([short[p] for p in rank], fontsize=7.5)
+axs[0].set_xlabel(f"change in peak fuel temperature at 0.2 MW (K)\nbase {TO['base']['T_fuel_0p2_C']:.0f} °C")
+axs[1].set_xlabel(f"change in power at 650 °C (MW)\nbase {TO['base']['P_fuel_650C']:.3f} MW")
+axs[0].set_xlim(-80, 190)
+axs[1].set_xlim(-0.14, 0.075)
+from matplotlib.patches import Patch as _P  # noqa: E402
+fig.legend(handles=[_P(color=BLUE, label="low setting"), _P(color=ORANGE, label="high setting")], loc="lower center",
+           ncol=2, bbox_to_anchor=(0.55, -0.06), fontsize=7.5)
+fig.tight_layout()
+save(fig, "fig_s1_tornado")
+
+# ------------------------------------------------------------------ 26. dimensioned sections of the final cell
+VOL = json.load(open(f"{PAPER}/volumes.json"))["proposed"]["materials"]
+
+
+def _r(mat, which, centred=True):
+    parts = [p for p in VOL[mat]["parts"] if (p["r_centre"] < 0.05) == centred]
+    return [round(p[which], 2) for p in parts]
+
+
+r_pt_in, r_pt_out = min(_r("pressure", "r_min")), min(_r("pressure", "r_max"))
+r_ct_in, r_ct_out = max(_r("pressure", "r_min")), max(_r("pressure", "r_max"))
+r_gr = min(p["r_min"] for p in VOL["graphite"]["parts"] if p["z_min"] >= 0 and p["z_max"] <= 35.01)
+rings = sorted({round(p["r_centre"], 2) for p in VOL["clad"]["parts"]})
+r_clad = round(float(np.median([p["r_max"] for p in VOL["clad"]["parts"]])), 2)
+zf0, zf1 = min(p["z_min"] for p in VOL["fuel"]["parts"]), max(p["z_max"] for p in VOL["fuel"]["parts"])
+zlo, zhi = min(p["z_min"] for p in VOL["d20"]["parts"]), max(p["z_max"] for p in VOL["d20"]["parts"])
+F2F = M["geometry"]["flat_to_flat_cm"]
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6), gridspec_kw=dict(width_ratios=[1.15, 1]))
+ax = axs[0]
+section(ax, "final", "xy", scale=False)
+bounds = [(r_pt_in, "coolant | pressure tube", 70), (r_pt_out, "pressure tube | D$_2$O", 45), (r_ct_in, "D$_2$O | outer tube", 20),
+          (r_ct_out, "outer tube | He gap", -5), (r_gr, "He gap | graphite", -30)]
+for i, (r_, txt, ang) in enumerate(bounds):
+    a_ = np.radians(ang)
+    px, py = r_ * np.cos(a_), r_ * np.sin(a_)
+    ty = 13.5 - i * 4.6
+    ax.plot(px, py, "o", ms=2.5, color=INK)
+    ax.annotate(f"{txt}\n$r$ = {r_:.2f} cm", (px, py), xytext=(17.0, ty), fontsize=6.3, va="center", ha="left",
+                arrowprops=dict(arrowstyle="-", lw=0.5, color=INK2), annotation_clip=False)
+ax.annotate("", (-F2F / 2, -13.9), (F2F / 2, -13.9), arrowprops=dict(arrowstyle="<->", lw=0.7, color=INK), annotation_clip=False)
+ax.text(0, -14.6, f"{F2F:.2f} cm across flats", ha="center", va="top", fontsize=6.8)
+ax.set_xlim(-15, 15)
+ax.set_ylim(-16.5, 15.5)
+ax.text(17.0, -11.0, f"18 rods: fuel $r$ = 0.60 cm,\nclad $r$ = {r_clad:.2f} cm, on rings\nof {rings[0]:.2f} and {rings[-1]:.2f} cm",
+        fontsize=6.3, va="center", ha="left")
+panel(ax, "(a)", x=-0.02)
+ax = axs[1]
+section(ax, "final", "xz", scale=False)
+e_ = GEO["versions"]["final"]["xz_extent_cm"]
+xa_ = e_[0] - 1.5
+for zz, t in ((zlo, f"{zlo:.1f}"), (zf0, f"{zf0:.1f}"), (zf1, f"{zf1:.1f}"), (zhi, f"{zhi:.1f}")):
+    ax.plot([xa_ - 0.6, xa_ + 0.6], [zz, zz], color=INK, lw=0.7, clip_on=False)
+    ax.text(xa_ - 1.0, zz, t, ha="right", va="center", fontsize=6.5)
+ax.text(e_[1] + 0.8, (zf0 + zf1) / 2, f"fuel: $z$ = {zf0:.1f}\nto {zf1:.1f} cm", fontsize=6.3, va="center", ha="left")
+ax.text(e_[1] + 0.8, zhi - 1.25, f"end plates,\n{zhi - zf1:.1f} cm each:\nD$_2$O inside,\ngraphite outside", fontsize=6.3,
+        va="center", ha="left")
+ax.text(xa_ - 1.0, zhi + 1.2, "$z$ (cm)", ha="right", va="bottom", fontsize=6.5)
+ax.set_xlim(xa_ - 4, e_[1] + 8)
+panel(ax, "(b)", x=-0.2, y=1.08)
+mat_legend(fig, used_materials(["final"]), ncol=5, y=-0.05)
+fig.tight_layout(rect=(0, 0.06, 1, 1))
+save(fig, "fig_s1_cell_dimensions")
+
 # ------------------------------------------------------------------ author diagrams from the project draft
 DRAFT = os.environ.get("DRAFT_MEDIA")
 if DRAFT and os.path.isdir(DRAFT):
     for src, dst in (("7b6687ec64a65e4be6854b8361498a8bd1eed92a.png", "author_methodology.png"),
                      ("e07a065f1ab02dc6cf06140dddbfd62861d1b486.png", "author_workflow.png")):
         shutil.copy(f"{DRAFT}/{src}", f"{FIG}/{dst}")
+
+
+def whiten_background(path):
+    """Turn the light-lavender canvas of the author's workflow diagram white (idempotent; boxes and text untouched)."""
+    from PIL import Image
+    a_ = np.asarray(Image.open(path).convert("RGB")).astype(int)
+    r_, g_, b_ = a_[..., 0], a_[..., 1], a_[..., 2]
+    bg = (b_ >= 245) & (r_ >= 222) & (g_ >= 212) & (b_ - g_ >= 10) & (r_ - g_ >= 3)
+    a_[bg] = 255
+    Image.fromarray(a_.astype(np.uint8)).save(path, optimize=True)
+
+
+if os.path.exists(f"{FIG}/author_workflow.png"):
+    whiten_background(f"{FIG}/author_workflow.png")
 print("figures written to", FIG, len(glob.glob(f"{FIG}/*.pdf")), "pdf")

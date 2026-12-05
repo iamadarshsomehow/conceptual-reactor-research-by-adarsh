@@ -56,7 +56,7 @@ season1-figures:
 	$(PY) scripts/make_figures_season1.py
 
 season1-audit:
-	python3 -I scripts/audit_numbers.py season1/season1.tex
+	python3 -I scripts/audit_numbers.py season1/season1.tex --weak --provenance season1/provenance.csv
 
 season1-pdf:
 	cd season1 && pdflatex -interaction=nonstopmode season1 >/dev/null; bibtex season1 >/dev/null; \

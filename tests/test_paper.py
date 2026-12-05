@@ -11,9 +11,9 @@ from helpers import REPO, diff_json, load
 
 PAPER = REPO / "paper"
 # numbers in the text that are not results: literature constants, software/OS versions, CPU model, history count
-AUDIT_ALLOWED = {"1.85", "2.25", "22.65", "668}{", "24.04", "7735"}
+AUDIT_ALLOWED = {"1.85", "22.65", "24.04", "7735"}
 # the Season 1 report also prints the constants of the Biasi correlation and the ISO number of STEP
-AUDIT_ALLOWED_SEASON1 = AUDIT_ALLOWED | {"0.7249", "1883}{", "3780", "10303"}
+AUDIT_ALLOWED_SEASON1 = AUDIT_ALLOWED | {"0.7249", "1883", "3780", "10303"}
 
 
 def test_metrics_regenerate(tmp_path):
